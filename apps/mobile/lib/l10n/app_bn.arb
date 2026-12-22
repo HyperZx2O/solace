@@ -1,0 +1,1116 @@
+{
+  "@@locale": "bn",
+  "appTitle": "Solace",
+  "smokeTitle": "Solace",
+  "smokeSubtitle": "মন ভারী হলেও এই অ্যাপটি আপনি খুলতে পারবেন।",
+  "smokeEnvLabel": "dev এনভায়রনমেন্ট",
+  "exitLabel": "বের হন",
+  "crisisHeadline": "এখনই যে নম্বরে কল করতে পারবেন।",
+  "crisisSafetyPlanTitle": "আপনার নিরাপত্তা পরিকল্পনা",
+  "crisisSafetyPlanEmpty": "এখনও কোনো নিরাপত্তা পরিকল্পনা সংরক্ষিত নেই। সেটিংস থেকে যোগ করতে পারবেন।",
+  "crisisGroundingTitle": "গ্রাউন্ডিং সরঞ্জাম",
+  "crisisVerified": "যাচাই হয়েছে",
+  "crisisNumbers": "ক্রাইসিস নম্বর",
+  "errorGeneric": "কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।",
+  "groundingTitle": "গ্রাউন্ডিং",
+  "g54321": "৫-৪-৩-২-১ ইন্দ্রিয়",
+  "gBox": "বক্স ব্রিদিং",
+  "gDiaph": "ডায়াফ্রামেটিক ব্রিদিং",
+  "gBody": "বডি স্ক্যান",
+  "gPmr": "প্রগ্রেসিভ মাসল রিলাক্সেশন",
+  "gSafe": "নিরাপদ জায়গা",
+  "groundingDone": "সম্পন্ন",
+  "welcomeBody": "থেরাপির অ্যাপয়েন্টমেন্টের মাঝের দিনগুলোর সঙ্গী।",
+  "welcomeContinue": "চালিয়ে যান",
+  "accountAge18": "এই অ্যাপ ব্যবহারের জন্য ১৮ বছর বা তার বেশি হতে হবে।",
+  "accountUnder18": "১৮ বছরের কম বয়সীদের জন্য এই অ্যাপ উপলব্ধ নয়।",
+  "accountContinue": "চালিয়ে যান",
+  "consentTitle": "সম্মতি",
+  "consentRequired": "আবশ্যক",
+  "restrictionTitle": "কিছু ফিচার সীমিত হতে পারে",
+  "surveyTitle": "কিছু প্রশ্ন",
+  "surveyContinue": "চালিয়ে যান",
+  "resultsTitle": "আপনার ফলাফল",
+  "resultsProvisional": "এই ফলাফল অস্থায়ী।",
+  "prefsTitle": "পছন্দ",
+  "prefsNoneSelected": "অন্তত একটি বেছে নিন।",
+  "therapistPromptTitle": "থেরাপিস্ট সংযুক্ত করবেন?",
+  "therapistPrompt": "থেরাপিস্ট সেশনের মাঝেও সমর্থন দিতে পারেন।",
+  "therapistLater": "পরে হয়তো",
+  "homeFocus": "আজকের ফোকাস",
+  "homeCheckin": "চেক-ইন",
+  "homeEmpty": "আজ কোনো টাস্ক নেই। গ্রাউন্ডিং চেষ্টা করুন।",
+  "taskStart": "শুরু",
+  "taskDone": "আমি করেছি",
+  "taskWhy": "কেন এই টাস্ক",
+  "taskTooHard": "এটা খুব কঠিন",
+  "swapTitle": "টাস্ক বদলান",
+  "swapReason": "কারণ",
+  "swapNoAlternative": "বিকল্প নেই",
+  "helpYes": "হ্যাঁ, সাহায্য হয়েছে",
+  "helpNo": "না, সাহায্য হয়নি",
+  "lockTitle": "চালিয়ে যেতে আনলক করুন",
+  "lockUnlock": "আনলক",
+  "lockUsePasscode": "পাসকোড ব্যবহার করুন",
+  "lockFailed": "আনলক করা যায়নি",
+  "welcomeIntro": "Solace is a companion for the days between therapy appointments. It is not therapy, not a diagnosis, and not a crisis service.",
+  "@welcomeIntro": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "welcomeNotTherapy": "Your therapist works with you once a week. We work with you every day.",
+  "@welcomeNotTherapy": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "welcomeCrisisLink": "Crisis numbers",
+  "@welcomeCrisisLink": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "welcomeGroundingLink": "Grounding exercises",
+  "@welcomeGroundingLink": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "welcomeHelpNow": "I need help right now",
+  "@welcomeHelpNow": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "welcomeResumeTitle": "You left off here",
+  "@welcomeResumeTitle": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "welcomeResumeBody": "Your answers are saved. You can pick up where you stopped.",
+  "@welcomeResumeBody": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "welcomeResumeAction": "Resume onboarding",
+  "@welcomeResumeAction": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "accountTitle": "Create your account",
+  "@accountTitle": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "accountEmail": "Email",
+  "@accountEmail": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "accountPassword": "Password",
+  "@accountPassword": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "accountAgeConfirm": "I am 18 or older",
+  "@accountAgeConfirm": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "accountAgeUnder18": "You must be 18 or older to use Solace.",
+  "@accountAgeUnder18": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "accountAgeError": "Please confirm you are 18 or older.",
+  "@accountAgeError": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "accountEmailError": "Enter a valid email address.",
+  "@accountEmailError": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "accountPasswordError": "Use at least 12 characters.",
+  "@accountPasswordError": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "accountCreate": "Create account",
+  "@accountCreate": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "accountBusy": "Creating your account…",
+  "@accountBusy": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "accountError": "We could not create your account. Check your connection and try again.",
+  "@accountError": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "accountPasswordHint": "Your password is handled by the secure sign-in service. It is not stored on this device.",
+  "@accountPasswordHint": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "under18Title": "This app is for adults",
+  "@under18Title": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "under18Body": "Solace is made for people aged 18 or over. We cannot create an account for you here.",
+  "@under18Body": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "under18Resources": "Help that is available to you now",
+  "@under18Resources": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "under18Crisis": "If you need help right now, a crisis line will talk with you.",
+  "@under18Crisis": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "under18Grounding": "You can still open a grounding exercise without an account.",
+  "@under18Grounding": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "under18Back": "Back to start",
+  "@under18Back": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "commonCrisisNumbers": "Crisis numbers",
+  "@commonCrisisNumbers": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "commonGrounding": "Grounding",
+  "@commonGrounding": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "commonBack": "Back",
+  "@commonBack": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "commonContinue": "Continue",
+  "@commonContinue": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "commonComeBackLater": "Come back later",
+  "@commonComeBackLater": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "commonNotNow": "Not now",
+  "@commonNotNow": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "commonOfflineNotice": "You are offline. Your progress is saved on this device and will sync later.",
+  "@commonOfflineNotice": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "commonLoading": "Getting things ready…",
+  "@commonLoading": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "commonRequired": "Required",
+  "@commonRequired": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "commonOptional": "Optional",
+  "@commonOptional": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "consentSubtitle": "You choose what is shared. Crisis safety is always on.",
+  "@consentSubtitle": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "consentMoodTask": "Mood and task data",
+  "@consentMoodTask": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "consentMoodTaskDesc": "Store your check-ins and daily tasks so tomorrow can build on today.",
+  "@consentMoodTaskDesc": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "consentJournalStorage": "Journal storage",
+  "@consentJournalStorage": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "consentJournalStorageDesc": "Keep your journal entries encrypted on this device.",
+  "@consentJournalStorageDesc": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "consentAiAnalysis": "AI journal analysis",
+  "@consentAiAnalysis": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "consentAiAnalysisDesc": "Let a computer look for crisis language in journal entries. Never used for advertising.",
+  "@consentAiAnalysisDesc": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "consentCrisisDetection": "Crisis detection",
+  "@consentCrisisDetection": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "consentCrisisDetectionDesc": "Check for crisis language so you can be offered support. This stays on.",
+  "@consentCrisisDetectionDesc": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "consentTier3": "Automatic crisis alerts",
+  "@consentTier3": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "consentTier3Desc": "Let the app send an urgent alert when a clear crisis signal is found. This stays on.",
+  "@consentTier3Desc": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "consentTherapistSharing": "Therapist data sharing",
+  "@consentTherapistSharing": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "consentTherapistSharingDesc": "Share only the types of data you allow with a connected therapist.",
+  "@consentTherapistSharingDesc": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "consentLockedReason": "This is required for your safety and cannot be turned off during setup.",
+  "@consentLockedReason": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "consentRequiredNote": "Required",
+  "@consentRequiredNote": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "consentOptionalNote": "Your choice",
+  "@consentOptionalNote": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "consentSaved": "Your choices were saved.",
+  "@consentSaved": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "restrictionBody": "As Solace learns how things are going, some features may open in stages. A stage limits new entries, never the support you already have.",
+  "@restrictionBody": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "restrictionLevels": "Early on, some tools may be limited. Later they open up. Nothing is erased.",
+  "@restrictionLevels": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "restrictionNeverRestricted": "Crisis numbers and grounding exercises are never restricted. You do not need an account or a connection to use them.",
+  "@restrictionNeverRestricted": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "restrictionUnderstand": "I understand",
+  "@restrictionUnderstand": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "restrictionAckRequired": "Please confirm you understand before continuing.",
+  "@restrictionAckRequired": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyEstimated": "About this block:",
+  "@surveyEstimated": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyMinutes": "minutes",
+  "@surveyMinutes": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyTimeLeft": "seconds left",
+  "@surveyTimeLeft": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyBack": "Previous question",
+  "@surveyBack": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyComeBackLater": "Come back later",
+  "@surveyComeBackLater": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyResumeTitle": "You have saved answers",
+  "@surveyResumeTitle": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyResumeBody": "We kept your place. Pick up where you left off, or start this block again.",
+  "@surveyResumeBody": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyResumeAction": "Resume here",
+  "@surveyResumeAction": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveySaveError": "Your answer could not be saved. Please try again.",
+  "@surveySaveError": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyTransitionTitle": "A short pause",
+  "@surveyTransitionTitle": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyTransitionBody": "The next set of questions is ready when you are.",
+  "@surveyTransitionBody": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyClosingTitle": "Putting your answers in order",
+  "@surveyClosingTitle": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyClosingBody": "This takes a moment. Nothing is being scored for you to see.",
+  "@surveyClosingBody": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyItem9Title": "We are glad you told us",
+  "@surveyItem9Title": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyItem9Body": "You can keep going. If you need support now, a real person is one tap away.",
+  "@surveyItem9Body": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyItem9Help": "I need help right now",
+  "@surveyItem9Help": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyItem9Continue": "Continue with the questions",
+  "@surveyItem9Continue": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyPartialTitle": "A partial picture",
+  "@surveyPartialTitle": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyPartialBody": "You can finish this later. For now we will keep things simple and safe.",
+  "@surveyPartialBody": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyFunctional0": "Not difficult at all",
+  "@surveyFunctional0": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyFunctional1": "Somewhat difficult",
+  "@surveyFunctional1": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyFunctional2": "Very difficult",
+  "@surveyFunctional2": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyFunctional3": "Extremely difficult",
+  "@surveyFunctional3": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyPhq9Stem": "Over the last two weeks, how often have you been bothered by the following?",
+  "@surveyPhq9Stem": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyPhq9Q1": "Little interest or pleasure in doing things",
+  "@surveyPhq9Q1": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyPhq9Q2": "Feeling down, depressed or hopeless",
+  "@surveyPhq9Q2": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyPhq9Q3": "Trouble falling or staying asleep, or sleeping too much",
+  "@surveyPhq9Q3": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyPhq9Q4": "Feeling tired or having little energy",
+  "@surveyPhq9Q4": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyPhq9Q5": "Poor appetite or overeating",
+  "@surveyPhq9Q5": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyPhq9Q6": "Feeling bad about yourself, or like a failure or like you have let people down",
+  "@surveyPhq9Q6": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyPhq9Q7": "Trouble concentrating, such as reading or watching TV",
+  "@surveyPhq9Q7": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyPhq9Q8": "Moving or speaking so slowly others notice, or being so restless you move more than usual",
+  "@surveyPhq9Q8": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyPhq9Q9": "Thoughts that you would be better off dead, or of hurting yourself",
+  "@surveyPhq9Q9": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyFunctionalQuestion": "If you checked any of these, how difficult have they made it to do your work, look after things at home, or get along with other people?",
+  "@surveyFunctionalQuestion": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyBaselineStem": "One last question before we begin.",
+  "@surveyBaselineStem": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyBaselineQ1": "How equipped do you feel to manage things between therapy sessions right now?",
+  "@surveyBaselineQ1": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyPcl5Stem": "In the past month, how much were you bothered by the following?",
+  "@surveyPcl5Stem": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyPcl5Q1": "Repeated, unwanted, upsetting memories of the event",
+  "@surveyPcl5Q1": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyPcl5Q2": "Repeated, upsetting dreams about the event",
+  "@surveyPcl5Q2": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyPcl5Q3": "Acting or feeling as if the event were happening again",
+  "@surveyPcl5Q3": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyPcl5Q4": "Feeling very upset when something reminds you of it",
+  "@surveyPcl5Q4": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyPcl5Q5": "Strong physical reactions when reminded",
+  "@surveyPcl5Q5": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyPcl5Q6": "Avoiding memories, thoughts or feelings about the event",
+  "@surveyPcl5Q6": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyPcl5Q7": "Avoiding people, places, conversations or things that remind you of it",
+  "@surveyPcl5Q7": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyPcl5Q8": "Trouble remembering important parts of the event",
+  "@surveyPcl5Q8": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyPcl5Q9": "Strong negative beliefs about yourself",
+  "@surveyPcl5Q9": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyPcl5Q10": "Blaming yourself or others for the event",
+  "@surveyPcl5Q10": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyPcl5Q11": "Persistent negative feelings such as fear, guilt or shame",
+  "@surveyPcl5Q11": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyPcl5Q12": "Less interest in activities you used to enjoy",
+  "@surveyPcl5Q12": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyPcl5Q13": "Feeling distant or cut off from other people",
+  "@surveyPcl5Q13": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyPcl5Q14": "Trouble feeling positive feelings such as happiness or love",
+  "@surveyPcl5Q14": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyPcl5Q15": "Irritable behaviour, angry outbursts, or aggression",
+  "@surveyPcl5Q15": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyPcl5Q16": "Risky or self-destructive behaviour",
+  "@surveyPcl5Q16": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyPcl5Q17": "Feeling on guard or watchful",
+  "@surveyPcl5Q17": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyPcl5Q18": "Feeling jumpy or easily startled",
+  "@surveyPcl5Q18": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyPcl5Q19": "Difficulty concentrating",
+  "@surveyPcl5Q19": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyPcl5Q20": "Trouble falling or staying asleep",
+  "@surveyPcl5Q20": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyGad7Stem": "Over the last two weeks, how often have you been bothered by the following?",
+  "@surveyGad7Stem": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyGad7Q1": "Feeling nervous, anxious or on edge",
+  "@surveyGad7Q1": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyGad7Q2": "Not being able to stop or control worrying",
+  "@surveyGad7Q2": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyGad7Q3": "Worrying too much about different things",
+  "@surveyGad7Q3": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyGad7Q4": "Trouble relaxing",
+  "@surveyGad7Q4": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyGad7Q5": "Being so restless that it is hard to sit still",
+  "@surveyGad7Q5": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyGad7Q6": "Becoming easily annoyed or irritable",
+  "@surveyGad7Q6": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyGad7Q7": "Feeling afraid that something awful might happen",
+  "@surveyGad7Q7": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyIesrStem": "Thinking about the event you named, how much were you bothered by each of the following in the past seven days?",
+  "@surveyIesrStem": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyIesrEvent": "Name a stressful event (optional)",
+  "@surveyIesrEvent": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyIesrEventHint": "You can skip this. We only use it to make the questions easier to answer.",
+  "@surveyIesrEventHint": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyIesrEventSkip": "Skip naming an event",
+  "@surveyIesrEventSkip": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyIesrQ1": "Reminders brought back feelings about it",
+  "@surveyIesrQ1": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyIesrQ2": "Trouble staying asleep",
+  "@surveyIesrQ2": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyIesrQ3": "Other things kept making me think about it",
+  "@surveyIesrQ3": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyIesrQ4": "Feeling irritable and angry",
+  "@surveyIesrQ4": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyIesrQ5": "Avoided letting myself get upset when reminded",
+  "@surveyIesrQ5": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyIesrQ6": "Feeling as if it had not happened or was not real",
+  "@surveyIesrQ6": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyIesrQ7": "Staying away from reminders",
+  "@surveyIesrQ7": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyIesrQ8": "Trying not to think about it",
+  "@surveyIesrQ8": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyIesrQ9": "Pictures about it popping into my mind",
+  "@surveyIesrQ9": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyIesrQ10": "Feeling jumpy and easily startled",
+  "@surveyIesrQ10": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyIesrQ11": "Knowing I had feelings about it but not dealing with them",
+  "@surveyIesrQ11": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyIesrQ12": "Feeling numb",
+  "@surveyIesrQ12": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyIesrQ13": "Acting or feeling as if I was back at that time",
+  "@surveyIesrQ13": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyIesrQ14": "Waves of strong feelings about it",
+  "@surveyIesrQ14": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyIesrQ15": "Trouble falling asleep",
+  "@surveyIesrQ15": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyIesrQ16": "Dreams about it",
+  "@surveyIesrQ16": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyIesrQ17": "Trying to remove it from memory",
+  "@surveyIesrQ17": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyIesrQ18": "Trouble concentrating",
+  "@surveyIesrQ18": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyIesrQ19": "Physical reactions when reminded",
+  "@surveyIesrQ19": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyIesrQ20": "Dreams about it",
+  "@surveyIesrQ20": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyIesrQ21": "Feeling watchful and on guard",
+  "@surveyIesrQ21": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyIesrQ22": "Trying not to talk about it",
+  "@surveyIesrQ22": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyScaleA0": "Not at all",
+  "@surveyScaleA0": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyScaleA1": "A few days",
+  "@surveyScaleA1": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyScaleA2": "More than half the days",
+  "@surveyScaleA2": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyScaleA3": "Nearly every day",
+  "@surveyScaleA3": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyScaleB0": "Not at all",
+  "@surveyScaleB0": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyScaleB1": "A little bit",
+  "@surveyScaleB1": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyScaleB2": "Moderately",
+  "@surveyScaleB2": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyScaleB3": "Quite a bit",
+  "@surveyScaleB3": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyScaleB4": "Extremely",
+  "@surveyScaleB4": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyScaleC0": "Not at all equipped",
+  "@surveyScaleC0": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyScaleC1": "Slightly equipped",
+  "@surveyScaleC1": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyScaleC2": "Somewhat equipped",
+  "@surveyScaleC2": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyScaleC3": "Quite equipped",
+  "@surveyScaleC3": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "surveyScaleC4": "Very equipped",
+  "@surveyScaleC4": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "resultsFirstName": "What should we call you? (optional)",
+  "@resultsFirstName": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "resultsSummary": "Here is where you are today",
+  "@resultsSummary": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "resultsSummaryBody": "You have taken the first step. We will keep the days ahead small and manageable, and you can change course at any time.",
+  "@resultsSummaryBody": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "resultsProvisionalStage": "Your starting point is provisional",
+  "@resultsProvisionalStage": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "resultsRestrictionNone": "Nothing is limited right now",
+  "@resultsRestrictionNone": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "resultsRestrictionRestricted": "Some new entries may be limited. Crisis tools are always open.",
+  "@resultsRestrictionRestricted": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "resultsPartial": "You did not finish every question",
+  "@resultsPartial": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "resultsPartialNext": "That is all right. You can finish later, and we will keep things simple until you do.",
+  "@resultsPartialNext": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "prefsSubtitle": "Choose the kinds of tasks you would like to see. You can change these later.",
+  "@prefsSubtitle": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "prefsCategoryPhysical": "Physical",
+  "@prefsCategoryPhysical": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "prefsCategoryCreative": "Creative",
+  "@prefsCategoryCreative": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "prefsCategorySocial": "Social",
+  "@prefsCategorySocial": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "prefsCategoryReflective": "Reflective",
+  "@prefsCategoryReflective": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "prefsCategoryRoutine": "Routine",
+  "@prefsCategoryRoutine": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "prefsReminder": "Daily reminder",
+  "@prefsReminder": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "prefsReminderDefault": "9:00 AM",
+  "@prefsReminderDefault": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "prefsReminderChange": "Change reminder time",
+  "@prefsReminderChange": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "prefsReminderNote": "Reminders never contain details about how you are feeling.",
+  "@prefsReminderNote": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "prefsSurveyNotifications": "Later questionnaires appear in your dashboard, not as push notifications.",
+  "@prefsSurveyNotifications": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "therapistEmail": "Therapist email",
+  "@therapistEmail": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "therapistEmailHint": "name@clinic.example",
+  "@therapistEmailHint": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "therapistCode": "Connection code",
+  "@therapistCode": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "therapistCodeHint": "Enter the code your therapist gave you",
+  "@therapistCodeHint": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "therapistConnect": "Connect",
+  "@therapistConnect": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "therapistEmailNote": "We will keep this ready. Your therapist can only see what you allowed, after you confirm the connection.",
+  "@therapistEmailNote": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "therapistCodeNote": "A connection is active only after you confirm it. No one can add you without that.",
+  "@therapistCodeNote": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "therapistLaterTitle": "You can do this later",
+  "@therapistLaterTitle": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "therapistLaterBody": "You can connect a therapist from Settings. Until then, your app works on its own and crisis tools stay open.",
+  "@therapistLaterBody": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "therapistConnectedPending": "Connection request saved on this device until it can be checked.",
+  "@therapistConnectedPending": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "therapistDataNote": "A connected therapist receives only the data types you agreed to share.",
+  "@therapistDataNote": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "therapistError": "We could not check that code right now. Your choice is saved on this device.",
+  "@therapistError": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "errorValidationFailed": "Please check your input.",
+  "@errorValidationFailed": {
+    "description": "pending_validation",
+    "status": "pending_validation"
+  },
+  "errorUnauthenticated": "Please sign in again.",
+  "@errorUnauthenticated": {
+    "description": "pending_validation",
+    "status": "pending_validation"
+  },
+  "errorForbidden": "You can't do that.",
+  "@errorForbidden": {
+    "description": "pending_validation",
+    "status": "pending_validation"
+  },
+  "errorConsentRequired": "Consent required.",
+  "@errorConsentRequired": {
+    "description": "pending_validation",
+    "status": "pending_validation"
+  },
+  "errorNotFound": "Not found.",
+  "@errorNotFound": {
+    "description": "pending_validation",
+    "status": "pending_validation"
+  },
+  "errorConflict": "Conflict.",
+  "@errorConflict": {
+    "description": "pending_validation",
+    "status": "pending_validation"
+  },
+  "errorAlertStateInvalid": "Invalid alert state.",
+  "@errorAlertStateInvalid": {
+    "description": "pending_validation",
+    "status": "pending_validation"
+  },
+  "errorUndoWindowClosed": "Too late to undo.",
+  "@errorUndoWindowClosed": {
+    "description": "pending_validation",
+    "status": "pending_validation"
+  },
+  "errorRateLimited": "Too many requests. Try again shortly.",
+  "@errorRateLimited": {
+    "description": "pending_validation",
+    "status": "pending_validation"
+  },
+  "errorDependencyUnavailable": "A service is unavailable. Try again.",
+  "@errorDependencyUnavailable": {
+    "description": "pending_validation",
+    "status": "pending_validation"
+  },
+  "errorInternal": "Something went wrong on our side.",
+  "@errorInternal": {
+    "description": "pending_validation",
+    "status": "pending_validation"
+  },
+  "surveyPartialNext": "That is all right. You can finish later, and we will keep things simple until you do.",
+  "@surveyPartialNext": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "exportRequested": "Your export was requested. It will be ready for 24 hours.",
+  "@exportRequested": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "deleteRequested": "Deletion was requested. You have 24 hours to cancel by signing in.",
+  "@deleteRequested": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "pauseRequested": "Processing is paused. Crisis numbers and grounding stay available.",
+  "@pauseRequested": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "privacyNoAccess": "No one has opened your journal. Access would appear here with a time and a name.",
+  "@privacyNoAccess": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "connectionPending": "No therapist connected. You can enter a code from Settings.",
+  "@connectionPending": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  },
+  "requestFailed": "We could not complete that request. Try again.",
+  "@requestFailed": {
+    "description": "pending_validation; pending_clinical_review",
+    "status": "pending_validation; pending_clinical_review"
+  }
+}

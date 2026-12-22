@@ -1,0 +1,1050 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../app/desktop_shell.dart';
+import '../../auth/session.dart';
+import '../../config/build_mode.dart';
+import '../../design/tokens.g.dart';
+import '../../design/widgets/buttons.dart';
+
+class TherapistWelcomeScreen extends ConsumerWidget {
+  const TherapistWelcomeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Scaffold(
+      backgroundColor: hero_base,
+      appBar: AppBar(title: const Text('For therapists')),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(gutter),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'What this platform is and is not',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                'Solace supports patients between sessions. It is not an emergency service, and it does not replace your clinical judgment.',
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                'You see nothing until a patient confirms the connection. You can only see the data types the patient agreed to share.',
+                style: TextStyle(color: body_muted),
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                'Before connecting you complete a short onboarding: licence details, the Data Sharing Agreement, crisis responsibilities, how the AI works, and the emergency-contact statement.',
+                style: TextStyle(color: body_muted),
+              ),
+              const Spacer(),
+              PrimaryPill(
+                label: 'Continue',
+                onPressed: () => context.push('/t/onboarding/account'),
+              ),
+              const SizedBox(height: 8),
+              AccentLink(
+                label: 'Sign out',
+                onPressed: () async {
+                  await ref.read(authSessionProvider).logout();
+                  if (context.mounted) context.go('/login');
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class TherapistAccountScreen extends ConsumerStatefulWidget {
+  const TherapistAccountScreen({super.key});
+
+  @override
+  ConsumerState<TherapistAccountScreen> createState() =>
+      _TherapistAccountScreenState();
+}
+
+class _TherapistAccountScreenState
+    extends ConsumerState<TherapistAccountScreen> {
+  final _licence = TextEditingController();
+  final _body = TextEditingController();
+  final _country = TextEditingController();
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _licence.dispose();
+    _body.dispose();
+    _country.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    final licence = _licence.text.trim();
+    final body = _body.text.trim();
+    final country = _country.text.trim();
+    if (licence.isEmpty || body.isEmpty || country.isEmpty) {
+      setState(() => _error = 'Please complete all fields.');
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final session = ref.read(authSessionProvider);
+      if (!session.isDemo) {
+        await session.dio.post<dynamic>(
+          '/v1/therapist/onboarding',
+          data: <String, dynamic>{
+            'licenceNumber': licence,
+            'professionalBody': body,
+            'countryOfPractice': country,
+          },
+        );
+      }
+      if (!mounted) return;
+      context.push('/t/onboarding/dsa');
+    } catch (_) {
+      if (mounted) {
+        setState(() => _error = 'Could not save your details. Try again.');
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: hero_base,
+      appBar: AppBar(title: const Text('Account and licence')),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(gutter),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TextField(
+                controller: _licence,
+                decoration: const InputDecoration(labelText: 'Licence number'),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: _body,
+                decoration: const InputDecoration(
+                  labelText: 'Professional body',
+                ),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: _country,
+                decoration: const InputDecoration(
+                  labelText: 'Country of practice',
+                ),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'Your licence number is encrypted at rest and only used for verification.',
+                style: TextStyle(color: body_muted),
+              ),
+              if (_error != null) ...[
+                const SizedBox(height: 8),
+                Text(_error!, style: const TextStyle(color: bot_clay)),
+              ],
+              const SizedBox(height: 24),
+              PrimaryPill(
+                label: _busy ? 'Saving…' : 'Continue',
+                onPressed: _busy ? null : _submit,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class TherapistDsaScreen extends StatefulWidget {
+  const TherapistDsaScreen({super.key});
+  @override
+  State<TherapistDsaScreen> createState() => _TherapistDsaScreenState();
+}
+
+class _TherapistDsaScreenState extends State<TherapistDsaScreen> {
+  final _ctrl = ScrollController();
+  bool _reachedEnd = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _ctrl.addListener(() {
+      if (_ctrl.position.pixels >= _ctrl.position.maxScrollExtent - 8) {
+        if (!_reachedEnd) setState(() => _reachedEnd = true);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: hero_base,
+      appBar: AppBar(title: const Text('Data Sharing Agreement')),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: ListView(
+                controller: _ctrl,
+                padding: const EdgeInsets.all(gutter),
+                children: const [
+                  Text('Scroll to the end to accept.'),
+                  SizedBox(height: 1200),
+                  Text('End of agreement.'),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(gutter),
+              child: PrimaryPill(
+                label: 'Accept',
+                onPressed: _reachedEnd
+                    ? () => context.push('/t/onboarding/crisis')
+                    : null,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class TherapistCrisisRespScreen extends StatefulWidget {
+  const TherapistCrisisRespScreen({super.key});
+  @override
+  State<TherapistCrisisRespScreen> createState() =>
+      _TherapistCrisisRespScreenState();
+}
+
+class _TherapistCrisisRespScreenState extends State<TherapistCrisisRespScreen> {
+  bool _checked = false;
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: hero_base,
+      appBar: AppBar(title: const Text('Crisis responsibilities')),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(gutter),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              CheckboxListTile(
+                value: _checked,
+                onChanged: (v) => setState(() => _checked = v ?? false),
+                title: const Text('I acknowledge the crisis responsibilities.'),
+              ),
+              const Spacer(),
+              PrimaryPill(
+                label: 'Continue',
+                onPressed: _checked
+                    ? () => context.push('/t/onboarding/ai')
+                    : null,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class TherapistAiScreen extends StatelessWidget {
+  const TherapistAiScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: hero_base,
+      appBar: AppBar(title: const Text('How the AI works')),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(gutter),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text(
+                'AI drafts are suggestions only. You know your patient. Clinical judgment is required before acting on any summary.',
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                'The AI helps pick a daily task, explains why that task was chosen, and drafts a weekly summary from check-in and task metadata. It never diagnoses and never replaces your assessment.',
+                style: TextStyle(color: body_muted),
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                'Personal journal entries are never shared with you or sent to a summary. Only crisis-language checks run on them.',
+                style: TextStyle(color: body_muted),
+              ),
+              const Spacer(),
+              PrimaryPill(
+                label: 'Continue',
+                onPressed: () => context.push('/t/onboarding/contact'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class TherapistContactScreen extends ConsumerStatefulWidget {
+  const TherapistContactScreen({super.key});
+
+  @override
+  ConsumerState<TherapistContactScreen> createState() =>
+      _TherapistContactScreenState();
+}
+
+class _TherapistContactScreenState
+    extends ConsumerState<TherapistContactScreen> {
+  bool _checked = false;
+  bool _busy = false;
+  String? _error;
+
+  Future<void> _submit() async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final session = ref.read(authSessionProvider);
+      if (!session.isDemo) {
+        await session.dio.post<dynamic>(
+          '/v1/therapist/acknowledgements',
+          data: <String, dynamic>{
+            'dsa': true,
+            'crisisResponsibilities': true,
+            'emergencyStatement': true,
+          },
+        );
+      }
+      if (!mounted) return;
+      context.go('/t/pending');
+    } catch (_) {
+      if (mounted) {
+        setState(
+          () => _error = 'Could not save your acknowledgement. Try again.',
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: hero_base,
+      appBar: AppBar(title: const Text('Emergency-contact statement')),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(gutter),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text(
+                'I understand that if a patient triggers an urgent crisis alert, I am responsible for reviewing it and following my professional emergency protocol. Solace does not contact emergency services for me.',
+              ),
+              const SizedBox(height: 12),
+              CheckboxListTile(
+                value: _checked,
+                onChanged: (v) => setState(() => _checked = v ?? false),
+                title: const Text(
+                  'I acknowledge the emergency-contact statement.',
+                ),
+              ),
+              if (_error != null) ...[
+                const SizedBox(height: 8),
+                Text(_error!, style: const TextStyle(color: bot_clay)),
+              ],
+              const Spacer(),
+              PrimaryPill(
+                label: _busy ? 'Saving…' : 'Finish onboarding',
+                onPressed: _checked && !_busy ? _submit : null,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class TherapistPendingScreen extends ConsumerStatefulWidget {
+  const TherapistPendingScreen({super.key});
+
+  @override
+  ConsumerState<TherapistPendingScreen> createState() =>
+      _TherapistPendingScreenState();
+}
+
+class _TherapistPendingScreenState
+    extends ConsumerState<TherapistPendingScreen> {
+  String _status = 'pending';
+  String? _code;
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final session = ref.read(authSessionProvider);
+    if (session.isDemo) {
+      if (mounted) {
+        setState(() {
+          _status = 'pending';
+          _code = 'DEMO-THER-APIS-T001';
+          _loading = false;
+        });
+      }
+      return;
+    }
+    try {
+      final res = await session.dio.get<dynamic>('/v1/therapist/profile');
+      final data = (res.data as Map<String, dynamic>)['data'];
+      if (data is Map<String, dynamic> && mounted) {
+        setState(() {
+          _status = data['verificationStatus'] as String? ?? 'pending';
+          _code = data['connectionCode'] as String?;
+          _loading = false;
+        });
+      }
+    } catch (_) {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: hero_base,
+      appBar: AppBar(title: const Text('Verification')),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(gutter),
+          child: _loading
+              ? const Center(child: CircularProgressIndicator())
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      _status == 'verified' || _status == 'expired_grace'
+                          ? 'Your licence is verified.'
+                          : 'Your licence is being verified. This usually takes one working day.',
+                    ),
+                    if (_code != null) ...[
+                      const SizedBox(height: 16),
+                      const Text(
+                        'Your connection code. Share it with a patient so they can connect with you.',
+                        style: TextStyle(color: body_muted),
+                      ),
+                      const SizedBox(height: 8),
+                      SelectableText(
+                        _code!,
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                    ],
+                    const Spacer(),
+                    PrimaryPill(
+                      label: 'I have an invite',
+                      onPressed: () => context.push('/t/invites/accept'),
+                    ),
+                    const SizedBox(height: 8),
+                    OutlinePill(label: 'Refresh status', onPressed: _load),
+                  ],
+                ),
+        ),
+      ),
+    );
+  }
+}
+
+class TherapistInviteAcceptScreen extends ConsumerStatefulWidget {
+  const TherapistInviteAcceptScreen({super.key});
+
+  @override
+  ConsumerState<TherapistInviteAcceptScreen> createState() =>
+      _TherapistInviteAcceptScreenState();
+}
+
+class _TherapistInviteAcceptScreenState
+    extends ConsumerState<TherapistInviteAcceptScreen> {
+  final _token = TextEditingController();
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _token.dispose();
+    super.dispose();
+  }
+
+  Future<void> _accept() async {
+    final token = _token.text.trim();
+    if (token.isEmpty) {
+      setState(() => _error = 'Enter the invite code from your patient.');
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final session = ref.read(authSessionProvider);
+      if (!session.isDemo) {
+        await session.dio.post<dynamic>(
+          '/v1/therapist/invites/accept',
+          data: <String, dynamic>{'token': token},
+        );
+      }
+      if (!mounted) return;
+      context.go('/t/patients');
+    } catch (_) {
+      if (mounted) {
+        setState(
+          () => _error = 'That invite could not be accepted. Check the code and try again.',
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: hero_base,
+      appBar: AppBar(title: const Text('Accept invite')),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(gutter),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text('Enter the invite code your patient shared with you.'),
+              const SizedBox(height: 8),
+              const Text(
+                'No patient data is shown until the patient confirms the connection.',
+                style: TextStyle(color: body_muted),
+              ),
+              const SizedBox(height: 16),
+              TextField(
+                controller: _token,
+                autocorrect: false,
+                decoration: const InputDecoration(labelText: 'Invite code'),
+              ),
+              if (_error != null) ...[
+                const SizedBox(height: 8),
+                Text(_error!, style: const TextStyle(color: bot_clay)),
+              ],
+              const Spacer(),
+              PrimaryPill(
+                label: _busy ? 'Accepting…' : 'Accept invite',
+                onPressed: _busy ? null : _accept,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class TherapistPatientListScreen extends ConsumerStatefulWidget {
+  const TherapistPatientListScreen({super.key});
+
+  @override
+  ConsumerState<TherapistPatientListScreen> createState() =>
+      _TherapistPatientListScreenState();
+}
+
+class _TherapistPatientListScreenState
+    extends ConsumerState<TherapistPatientListScreen> {
+  List<Map<String, dynamic>> _patients = <Map<String, dynamic>>[];
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final session = ref.read(authSessionProvider);
+    if (session.isDemo) {
+      if (mounted) {
+        setState(() {
+          _patients = <Map<String, dynamic>>[
+            <String, dynamic>{
+              'displayName': 'Demo patient',
+              'patientId': 'demo-patient',
+              'group': 'Needs Attention',
+              'lastCheckInAt': 'Today',
+            },
+          ];
+          _loading = false;
+        });
+      }
+      return;
+    }
+    const groupLabels = <String, String>{
+      'needsAttention': 'Needs attention',
+      'checkInWhenYouCan': 'Check in when you can',
+      'progressingWell': 'Progressing well',
+      'noRecentActivity': 'No recent activity',
+    };
+    try {
+      final res = await session.dio.get<dynamic>('/v1/therapist/patients');
+      final data = (res.data as Map<String, dynamic>)['data'];
+      final patients = <Map<String, dynamic>>[];
+      if (data is Map<String, dynamic>) {
+        for (final entry in groupLabels.entries) {
+          final group = data[entry.key];
+          if (group is! List<dynamic>) continue;
+          for (final item in group.whereType<Map<String, dynamic>>()) {
+            patients.add(<String, dynamic>{
+              ...item,
+              'group': groupLabels[item['group'] as String?] ?? entry.value,
+            });
+          }
+        }
+      }
+      if (mounted) setState(() => _patients = patients);
+    } catch (_) {
+      if (mounted) setState(() => _patients = <Map<String, dynamic>>[]);
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: hero_base,
+      appBar: AppBar(
+        title: const Text('Patients'),
+        actions: [
+          if (demoUiAllowed)
+            IconButton(
+              tooltip: 'Switch to patient',
+              onPressed: () {
+                ref.read(authSessionProvider).enterDemo();
+                context.go('/home');
+              },
+              icon: const Icon(Icons.person_outline),
+            ),
+          IconButton(
+            tooltip: 'Therapist settings',
+            onPressed: () => context.push('/t/settings'),
+            icon: const Icon(Icons.settings_outlined),
+          ),
+        ],
+      ),
+      body: SafeArea(
+        child: _loading
+            ? const Center(child: CircularProgressIndicator())
+            : _patients.isEmpty
+            ? const Center(child: Text('No patients yet'))
+            : ListView(
+                children: [
+                  for (final patient in _patients)
+                    ListTile(
+                      title: Text(
+                        patient['displayName'] as String? ?? 'Patient',
+                      ),
+                      subtitle: Text(
+                        '${patient['group'] ?? 'Patient'}\n${patient['lastCheckInAt'] ?? 'No recent activity'}',
+                      ),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () {
+                        final patientId =
+                            patient['patientId'] as String? ??
+                            patient['id'] as String;
+                        context.push('/t/patients/$patientId');
+                      },
+                    ),
+                ],
+              ),
+      ),
+    );
+  }
+}
+
+class TherapistPatientDetailScreen extends ConsumerStatefulWidget {
+  const TherapistPatientDetailScreen({super.key, required this.id});
+  final String id;
+
+  @override
+  ConsumerState<TherapistPatientDetailScreen> createState() =>
+      _TherapistPatientDetailScreenState();
+}
+
+class _TherapistPatientDetailScreenState
+    extends ConsumerState<TherapistPatientDetailScreen> {
+  Map<String, dynamic>? _detail;
+  String? _alertId;
+  String? _summaryBody;
+  String? _summaryDisclaimer;
+  bool _summaryLoading = true;
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final session = ref.read(authSessionProvider);
+    if (session.isDemo) {
+      if (mounted) {
+        setState(() {
+          _detail = <String, dynamic>{
+            'displayName': 'Demo patient',
+            'connectedSince': '2026-11-01',
+            'taskCompletionRate': 0.5,
+            'moodSeries': <dynamic>[5, 6, 5],
+          };
+          _alertId = 'demo-alert';
+          _summaryBody = 'Average mood check-in was steady across 3 check-in(s). 2 of 4 assigned task(s) were completed. No open alert is recorded.';
+          _summaryDisclaimer = 'AI drafts are suggestions only. You know your patient. Clinical judgment is required before acting on this summary.';
+          _summaryLoading = false;
+          _loading = false;
+        });
+      }
+      return;
+    }
+    try {
+      final res = await session.dio.get<dynamic>(
+        '/v1/therapist/patients/${widget.id}',
+      );
+      final data = (res.data as Map<String, dynamic>)['data'];
+      if (mounted) {
+        setState(
+          () =>
+              _detail = (data as Map<String, dynamic>).cast<String, dynamic>(),
+        );
+      }
+    } catch (_) {}
+    try {
+      final res = await session.dio.get<dynamic>('/v1/therapist/alerts');
+      final data = (res.data as Map<String, dynamic>)['data'];
+      final alerts = (data as List<dynamic>).whereType<Map<String, dynamic>>();
+      final matching = alerts.where(
+        (alert) => (alert['userId'] ?? alert['patientId']) == widget.id,
+      );
+      if (mounted && matching.isNotEmpty) {
+        setState(() => _alertId = matching.first['id'] as String?);
+      }
+    } catch (_) {}
+    try {
+      final res = await session.dio.get<dynamic>(
+        '/v1/therapist/patients/${widget.id}/summary',
+      );
+      final data = (res.data as Map<String, dynamic>)['data'];
+      if (data is Map<String, dynamic> && mounted) {
+        setState(() {
+          _summaryBody = data['body'] as String?;
+          _summaryDisclaimer = data['disclaimer'] as String?;
+          _summaryLoading = false;
+        });
+      } else if (mounted) {
+        setState(() => _summaryLoading = false);
+      }
+    } catch (_) {
+      if (mounted) setState(() => _summaryLoading = false);
+    }
+    if (mounted) setState(() => _loading = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final detail = _detail;
+    return Scaffold(
+      backgroundColor: hero_base,
+      appBar: AppBar(
+        title: Text(detail?['displayName'] as String? ?? 'Patient'),
+      ),
+      body: SafeArea(
+        child: _loading
+            ? const Center(child: CircularProgressIndicator())
+            : ListView(
+                padding: const EdgeInsets.all(gutter),
+                children: [
+                  if (detail != null) ...[
+                    Text('Connected since ${detail['connectedSince'] ?? '—'}'),
+                    const SizedBox(height: 12),
+                    Text(
+                      'Tasks completed: ${(((detail['taskCompletionRate'] as num?) ?? 0) * 100).round()}%',
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      'Mood check-ins: ${((detail['moodSeries'] as List<dynamic>?) ?? <dynamic>[]).length}',
+                    ),
+                    const SizedBox(height: 24),
+                    const Text(
+                      'Weekly summary',
+                      style: TextStyle(color: body_muted),
+                    ),
+                    const SizedBox(height: 8),
+                    if (_summaryLoading)
+                      const LinearProgressIndicator()
+                    else if (_summaryBody != null) ...[
+                      Text(
+                        'AI draft',
+                        style: Theme.of(context).textTheme.labelSmall!,
+                      ),
+                      const SizedBox(height: 4),
+                      Text(_summaryBody!),
+                      if (_summaryDisclaimer != null) ...[
+                        const SizedBox(height: 8),
+                        Text(
+                          _summaryDisclaimer!,
+                          style: Theme.of(context).textTheme.labelSmall!,
+                        ),
+                      ],
+                    ] else
+                      const Text(
+                        'No summary available yet.',
+                        style: TextStyle(color: body_muted),
+                      ),
+                  ] else
+                    const Text('No patient data available.'),
+                  if (_alertId != null) ...[
+                    const SizedBox(height: 24),
+                    PrimaryPill(
+                      label: 'Open alert',
+                      icon: Icons.notifications_active_outlined,
+                      onPressed: () => context.push('/t/alerts/$_alertId'),
+                    ),
+                  ],
+                ],
+              ),
+      ),
+    );
+  }
+}
+
+class TherapistAlertScreen extends ConsumerStatefulWidget {
+  const TherapistAlertScreen({super.key, required this.id});
+  final String id;
+
+  @override
+  ConsumerState<TherapistAlertScreen> createState() =>
+      _TherapistAlertScreenState();
+}
+
+class _TherapistAlertScreenState extends ConsumerState<TherapistAlertScreen> {
+  final _checked = <String>{};
+  Map<String, dynamic>? _alert;
+  bool _resolved = false;
+
+  static const _steps = <(String, String)>[
+    ('patientContacted', 'I spoke with the patient'),
+    ('safetyAssessed', 'Patient confirmed they are currently safe'),
+    ('planAgreed', 'Follow-up plan is in place'),
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    if (ref.read(authSessionProvider).isDemo) {
+      if (mounted) {
+        setState(
+          () => _alert = <String, dynamic>{
+            'elapsedSeconds': 120,
+            'state': 'acknowledged',
+            'tier': 'urgent',
+          },
+        );
+      }
+      return;
+    }
+    try {
+      final res = await ref
+          .read(authSessionProvider)
+          .dio
+          .get<dynamic>('/v1/therapist/alerts/${widget.id}');
+      final data = (res.data as Map<String, dynamic>)['data'];
+      if (mounted) {
+        setState(() {
+          _alert = (data as Map<String, dynamic>).cast<String, dynamic>();
+          final checklist = _alert!['checklist'];
+          if (checklist is Map<String, dynamic>) {
+            _checked.addAll(
+              checklist.entries.where((e) => e.value == true).map((e) => e.key),
+            );
+          }
+          _resolved =
+              _alert!['state'] == 'resolved' || _alert!['state'] == 'closed';
+        });
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _resolve() async {
+    if (ref.read(authSessionProvider).isDemo) {
+      if (mounted) setState(() => _resolved = true);
+      return;
+    }
+    try {
+      final session = ref.read(authSessionProvider);
+      // Review first; then resolve. Both are server-checked.
+      await session.dio.post<dynamic>(
+        '/v1/therapist/alerts/${widget.id}/review',
+      );
+      await session.dio.post<dynamic>(
+        '/v1/therapist/alerts/${widget.id}/resolve',
+        data: <String, dynamic>{
+          'checklist': <String, bool>{
+            for (final (key, _) in _steps) key: _checked.contains(key),
+          },
+        },
+      );
+      if (mounted) setState(() => _resolved = true);
+    } catch (_) {}
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: hero_base,
+      appBar: AppBar(title: Text('Alert ${widget.id}')),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(gutter),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('Elapsed seconds: ${_alert?['elapsedSeconds'] ?? 0}'),
+              const SizedBox(height: 4),
+              Text(
+                'State: ${_alert?['state'] ?? 'loading'}\nTier: ${_alert?['tier'] ?? 'unknown'}',
+                style: const TextStyle(color: body_muted),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                'This does not replace clinical judgment.',
+                style: Theme.of(context).textTheme.labelSmall!,
+              ),
+              const SizedBox(height: 16),
+              for (final (key, label) in _steps)
+                CheckboxListTile(
+                  value: _checked.contains(key),
+                  onChanged: _resolved
+                      ? null
+                      : (v) => setState(() {
+                          if (v ?? false) {
+                            _checked.add(key);
+                          } else {
+                            _checked.remove(key);
+                          }
+                        }),
+                  title: Text(label),
+                ),
+              const Spacer(),
+              PrimaryPill(
+                label: _resolved ? 'Resolved' : 'Resolve',
+                onPressed:
+                    _steps.every((step) => _checked.contains(step.$1)) &&
+                        !_resolved
+                    ? _resolve
+                    : null,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class TherapistSettingsScreen extends StatelessWidget {
+  const TherapistSettingsScreen({super.key});
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: hero_base,
+      appBar: AppBar(title: const Text('Therapist settings')),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(gutter),
+          children: const [
+            ListTile(
+              title: Text('Crisis notifications'),
+              subtitle: Text('Always on (locked)'),
+              trailing: Icon(Icons.lock),
+            ),
+            ListTile(title: Text('MFA'), subtitle: Text('Strongly encouraged')),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class ReauthScreen extends StatelessWidget {
+  const ReauthScreen({super.key});
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: hero_base,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(gutter),
+          child: DesktopMeasure(
+            maxWidth: 480,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  'Re-authenticate to continue',
+                  style: Theme.of(context).textTheme.headlineSmall,
+                ),
+                const SizedBox(height: 16),
+                const TextField(
+                  obscureText: true,
+                  decoration: InputDecoration(labelText: 'Password'),
+                ),
+                const SizedBox(height: 16),
+                PrimaryPill(label: 'Continue', onPressed: () {}),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

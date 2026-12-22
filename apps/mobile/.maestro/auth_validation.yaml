@@ -1,0 +1,24 @@
+appId: com.solace.solace
+---
+# Release build: no demo session. Empty submit shows field errors only,
+# and the Sign up button must never stay stuck on "Creating…".
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Create account"
+    timeout: 20000
+- tapOn: "Create account"
+- extendedWaitUntil:
+    visible: "Sign up"
+    timeout: 8000
+- tapOn: "Sign up"
+- assertVisible: "Enter a valid email address."
+- assertVisible: "Sign up"
+# Valid email/password but 18+ unchecked: age error, button re-enabled.
+- tapOn: "Email"
+- inputText: "maestro@example.com"
+- tapOn: "Password"
+- inputText: "correct-horse-1"
+- tapOn: "Sign up"
+- assertVisible: "Please confirm you are 18 or older."
+- assertVisible: "Sign up"
