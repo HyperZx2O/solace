@@ -14,6 +14,7 @@
   <a href="#features">Features</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#project-structure">Structure</a> ·
+  <a href="#branches">Branches</a> ·
   <a href="#how-it-works">How it works</a> ·
   <a href="#design-system">Design system</a> ·
   <a href="#accessibility">Accessibility</a> ·
@@ -42,8 +43,11 @@ set on a full-width typographic grid, with no cards and no boxes.
 
 This repository is a monorepo. `apps/landing` holds the marketing site, a single page that
 explains what Solace is, keeps the safety promises easy to check, puts the crisis line one tap
-away and collects waitlist sign-ups. `apps/mobile` holds the Flutter app, Android first.
-`packages/design-tokens` holds the shared palette, type scale, spacing and motion values.
+away and collects waitlist sign-ups. `apps/mobile` holds the Flutter app for Android, Windows
+and Linux (shared Dart code in `lib/`, native shells in `android/`, `windows/`, `linux/`).
+`services/api` is the backend (Node, Prisma, PostgreSQL). `packages/design-tokens` holds the
+shared palette, type scale, spacing and motion values, and `packages/api-client` is the
+generated Dart client for the API.
 
 > **Solace is a companion, not a replacement for your therapist.**
 > It is not a treatment, not a diagnosis, not a replacement for a therapist, and not a crisis
@@ -122,13 +126,42 @@ texture and the voice.
 ### Install and run
 
 ```bash
-git clone https://github.com/Anha-Khan/Aicongress.git
-cd Aicongress/apps/landing
+git clone https://github.com/HyperZx2O/solace.git
+cd solace/apps/landing
 npm install
 npm run dev
 ```
 
 Open <http://localhost:3000>.
+
+### App (Flutter)
+
+Requires **Flutter 3.47.9** (pinned) and, per platform, the platform toolchains below.
+Linux additionally needs GTK 3, libsecret and OpenSSL development packages, plus a static
+OpenSSL prefix for SQLCipher — see `tools/build-linux.sh`. Windows needs Visual Studio 2022
+(C++ tools) and OpenSSL.
+
+```bash
+cd apps/mobile
+flutter pub get
+flutter analyze
+flutter test
+
+# Per-platform builds (API base URL is required for release builds)
+flutter build appbundle --release \
+  --dart-define=API_BASE_URL=https://api.example.org \
+  --dart-define=APP_ENV=prod --dart-define=DEMO_MODE=false   # Android (signed AAB)
+flutter build windows --release \
+  --dart-define=API_BASE_URL=https://api.example.org \
+  --dart-define=APP_ENV=prod --dart-define=DEMO_MODE=false   # Windows
+flutter build linux --release \
+  --dart-define=API_BASE_URL=https://api.example.org \
+  --dart-define=APP_ENV=prod --dart-define=DEMO_MODE=false   # Linux
+```
+
+Local wrapper scripts (`tools/build-release.sh` for Android, `tools/build-linux.sh`,
+`tools/build-windows.ps1`) run analyze/test, build, secret-scan and checksums. Nothing is
+uploaded by these scripts.
 
 ### Scripts
 
@@ -171,13 +204,42 @@ npx tsc --noEmit
 │   │   │   ├── fluid.js              # The WebGL ink solver (MIT, see header)
 │   │   │   └── sw.js                 # Minimal service worker
 │   │   └── package.json
-│   └── mobile/                # Flutter app (Android)
+│   └── mobile/                # Flutter app (Android, Windows, Linux)
+│       ├── lib/               # Shared Dart code (all platforms)
+│       ├── android/           # Android shell (Gradle, manifest)
+│       ├── windows/           # Windows shell (CMake, runner)
+│       ├── linux/             # Linux shell (CMake, runner, desktop entry)
+│       └── test/
 ├── packages/
-│   └── design-tokens/         # Colour, type, spacing and motion as JSON
+│   ├── design-tokens/         # Colour, type, spacing and motion as JSON
+│   └── api-client/            # Generated Dart API client
+├── services/
+│   └── api/                   # Backend (Node, Prisma, PostgreSQL, Redis)
+├── tools/                     # Local build/release scripts, security checks
 ├── docs/                      # README preview images
 ├── docs/TECHNICAL.md           # Full token + component reference
 └── README.md
 ```
+
+---
+
+## Branches
+
+`main` is the integration branch and always contains the landing page, backend, shared Dart
+code and all three platform shells. Long-lived per-platform branches also exist:
+
+| Branch    | Holds                                            |
+| --------- | ------------------------------------------------ |
+| `main`    | Everything, merged and buildable end-to-end      |
+| `android` | `apps/mobile/android` history                   |
+| `windows` | `apps/mobile/windows` history                   |
+| `linux`   | `apps/mobile/linux` history                     |
+
+Platform work lands via pull request from the matching platform branch into `main` (merge
+commit, no squash — per-platform history stays readable). After merging, rebase the platform
+branch onto the new `main` before the next round of platform work so it does not drift.
+Releases are tagged from `main` (`mobile-v<version>`, e.g. `mobile-v1.0.0-rc.2`); CI attaches
+per-platform artifacts to a draft GitHub release.
 
 ---
 
