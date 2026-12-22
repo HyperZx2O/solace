@@ -139,8 +139,18 @@ jobs:
         env:
           OPENSSL_ROOT_DIR: C:\Program Files\OpenSSL-Win64
         run: flutter build windows --debug
-      - name: Build Windows release
+      - name: Check API configuration
+        id: apiconfig
         if: github.event_name != 'pull_request'
+        env:
+          API_BASE_URL: ${{ vars.API_BASE_URL }}
+        run: |
+          if ($env:API_BASE_URL) { "present=true" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8 } else { "present=false" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8 }
+      - name: Warn skipping Windows release
+        if: github.event_name != 'pull_request' && steps.apiconfig.outputs.present != 'true'
+        run: echo "::warning::vars.API_BASE_URL is not set - skipping Windows release build"
+      - name: Build Windows release
+        if: github.event_name != 'pull_request' && steps.apiconfig.outputs.present == 'true'
         working-directory: apps/mobile
         env:
           OPENSSL_ROOT_DIR: C:\Program Files\OpenSSL-Win64
@@ -149,7 +159,7 @@ jobs:
           if (-not $env:API_BASE_URL) { throw "vars.API_BASE_URL is not set" }
           flutter build windows --release "--dart-define=API_BASE_URL=$env:API_BASE_URL" "--dart-define=APP_ENV=prod" "--dart-define=DEMO_MODE=false"
       - name: Package Windows release (ZIP + SHA-256)
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && steps.apiconfig.outputs.present == 'true'
         working-directory: apps/mobile
         run: |
           $dir = "build/windows/x64/runner/Release"
@@ -159,7 +169,7 @@ jobs:
           $hash = (Get-FileHash "release-artifacts/Solace-windows-release.zip" -Algorithm SHA256).Hash.ToLower()
           "$hash  Solace-windows-release.zip" | Set-Content "release-artifacts/Solace-windows-release.zip.sha256"
       - name: Upload Windows release artifact
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && steps.apiconfig.outputs.present == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: solace-windows
@@ -191,8 +201,18 @@ jobs:
             --dart-define=API_BASE_URL=https://example.invalid \
             --dart-define=APP_ENV=staging \
             --dart-define=DEMO_MODE=false
-      - name: Build Linux release
+      - name: Check API configuration
+        id: apiconfig
         if: github.event_name != 'pull_request'
+        env:
+          API_BASE_URL: ${{ vars.API_BASE_URL }}
+        run: |
+          if [ -n "$API_BASE_URL" ]; then echo "present=true" >> "$GITHUB_OUTPUT"; else echo "present=false" >> "$GITHUB_OUTPUT"; fi
+      - name: Warn skipping Linux release
+        if: github.event_name != 'pull_request' && steps.apiconfig.outputs.present != 'true'
+        run: echo "::warning::vars.API_BASE_URL is not set - skipping Linux release build"
+      - name: Build Linux release
+        if: github.event_name != 'pull_request' && steps.apiconfig.outputs.present == 'true'
         working-directory: apps/mobile
         env:
           API_BASE_URL: ${{ vars.API_BASE_URL }}
@@ -207,7 +227,7 @@ jobs:
           tar -czf release-artifacts/Solace-linux-release.tar.gz -C build/linux/x64/release/bundle .
           (cd release-artifacts && sha256sum Solace-linux-release.tar.gz > Solace-linux-release.tar.gz.sha256 && sha256sum -c Solace-linux-release.tar.gz.sha256)
       - name: Upload Linux release artifact
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && steps.apiconfig.outputs.present == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: solace-linux
