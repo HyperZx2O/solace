@@ -15,3 +15,36 @@ build/
 .flutter-plugins-dependencies
 .idea/
 *.iml
+
+# Generated tooling cache (Phase 2)
+tools/openapi/.cache/
+
+# Local notes and Maestro screenshot dumps (root only)
+/docs/
+*_verified.png
+/*.png
+
+# Android release signing material
+*.jks
+*.keystore
+key.properties
+*.pem
+*.p12
+*.key
+
+# Python caches
+__pycache__/
+
+# Local tool state (also covered by .git/info/exclude on some machines)
+.freebuff/
+
+# Windows shell leftovers
+Thumbs.db
+Desktop.ini
+
+# Editor configuration
+.vscode/
+
+# Local SQLite databases
+*.db
+*.db-journal
