@@ -1,0 +1,81 @@
+# Local staging only. Required secrets must come from the shell or a secret manager.
+name: solace-staging
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: Solace
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: Solace
+      SOLACE_APP_PASSWORD: ${SOLACE_APP_PASSWORD:?set SOLACE_APP_PASSWORD}
+    volumes:
+      - solace-pgdata:/var/lib/postgresql/data
+      - ./scripts/init-staging-db.sh:/docker-entrypoint-initdb.d/10-init-db.sh:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U Solace -d Solace']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  redis:
+    image: redis:7
+    restart: unless-stopped
+    command: ['redis-server', '--save', '', '--appendonly', 'yes']
+    volumes:
+      - solace-redis:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  migrate:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment: &api-env
+      NODE_ENV: staging
+      DATABASE_URL: postgresql://Solace_app:${SOLACE_APP_PASSWORD}@postgres:5432/Solace
+      MIGRATION_DATABASE_URL: postgresql://Solace:${POSTGRES_PASSWORD}@postgres:5432/Solace
+      REDIS_URL: redis://redis:6379
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?set JWT_ACCESS_SECRET}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?set JWT_REFRESH_SECRET}
+      FIELD_ENCRYPTION_KEY_REF: ${FIELD_ENCRYPTION_KEY_REF:-env://SOLACE_FIELD_ENCRYPTION_KEY}
+      SOLACE_FIELD_ENCRYPTION_KEY: ${SOLACE_FIELD_ENCRYPTION_KEY:?set SOLACE_FIELD_ENCRYPTION_KEY}
+      AI_GROQ_API_KEY: ${AI_GROQ_API_KEY:-}
+      AI_CEREBRAS_API_KEY: ${AI_CEREBRAS_API_KEY:-}
+      AI_OPENROUTER_API_KEY: ${AI_OPENROUTER_API_KEY:-}
+      AI_EMBEDDING_URL: ${AI_EMBEDDING_URL:-}
+      AI_EMBEDDING_API_KEY: ${AI_EMBEDDING_API_KEY:-}
+      AI_EMBEDDING_MODEL: ${AI_EMBEDDING_MODEL:-}
+      FCM_SERVICE_ACCOUNT_REF: ${FCM_SERVICE_ACCOUNT_REF:-}
+      SENDGRID_API_KEY: ${SENDGRID_API_KEY:-}
+      SMS_PROVIDER_KEY: ${SMS_PROVIDER_KEY:-}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+      LOG_LEVEL: info
+      ACCESS_TOKEN_TTL_MIN: 15
+      FRESHNESS_WINDOW_HOURS: 2
+      INVITE_TTL_HOURS: 48
+      PAUSE_CAP_DAYS: 14
+      TIMER_SCALE: 1
+    command: ['npx', 'prisma', 'migrate', 'deploy']
+
+  api:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - '127.0.0.1:3000:3000'
+    environment: *api-env
+
+volumes:
+  solace-pgdata:
+  solace-redis:
