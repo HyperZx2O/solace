@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Solace
+GenericName=Solace
+Comment=A trauma-recovery companion app
+Exec=solace
+Icon=solace
+Terminal=false
+Categories=Utility;
+StartupWMClass=com.solace.solace
+StartupNotify=true
+MimeType=x-scheme-handler/solace;
