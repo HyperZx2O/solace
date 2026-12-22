@@ -1,0 +1,22 @@
+# Safety-critical paths need a second reviewer before merge.
+* @HyperZx2O
+
+/apps/mobile/lib/secure/ @HyperZx2O
+/apps/mobile/lib/auth/ @HyperZx2O
+/apps/mobile/lib/features/crisis/ @HyperZx2O
+/apps/mobile/lib/features/onboarding/survey/ @HyperZx2O
+/apps/mobile/lib/features/safety_plan/ @HyperZx2O
+/apps/mobile/lib/features/therapist/ @HyperZx2O
+/apps/mobile/lib/sync/ @HyperZx2O
+/apps/mobile/lib/copy/ @HyperZx2O
+/apps/mobile/lib/l10n/ @HyperZx2O
+/apps/mobile/android/app/src/main/AndroidManifest.xml @HyperZx2O
+/apps/mobile/android/app/src/main/res/xml/network_security_config.xml @HyperZx2O
+
+/services/api/src/modules/crisis/ @HyperZx2O
+/services/api/src/modules/consent/ @HyperZx2O
+/services/api/src/modules/surveys/ @HyperZx2O
+/services/api/src/modules/privacy/ @HyperZx2O
+/services/api/openapi.yaml @HyperZx2O
+
+/apps/landing/lib/types.ts @HyperZx2O

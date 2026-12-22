@@ -1,8 +1,8 @@
-﻿<p align="center">
-  <img src="docs/preview.jpg" alt="Between landing page" width="100%" />
+<p align="center">
+  <img src="screenshots/15_landing_hero.png" alt="Solace landing page" width="100%" />
 </p>
 
-<h1 align="center">Between</h1>
+<h1 align="center">Solace</h1>
 
 <p align="center">
   <em>Your therapist works with you once a week. We work with you every day.</em>
@@ -27,7 +27,7 @@
 ## Preview
 
 <p align="center">
-  <img src="docs/preview-mobile.jpg" alt="Between on mobile" width="300" />
+  <img src="screenshots/20_landing_mobile.png" alt="Solace on mobile" width="300" />
 </p>
 
 The landing page is one immersive dark hero. A full-bleed WebGL fluid simulation (ink in water)
@@ -38,20 +38,20 @@ set on a full-width typographic grid, with no cards and no boxes.
 
 ## What it is
 
-**Between** is a trauma-recovery companion app, and a public landing site for it.
+**Solace** is a trauma-recovery companion app, and a public landing site for it.
 
 This repository is a monorepo. `apps/landing` holds the marketing site, a single page that
-explains what Between is, keeps the safety promises easy to check, puts the crisis line one tap
+explains what Solace is, keeps the safety promises easy to check, puts the crisis line one tap
 away and collects waitlist sign-ups. `apps/mobile` holds the Flutter app, Android first.
 `packages/design-tokens` holds the shared palette, type scale, spacing and motion values.
 
-> **Between is a companion, not a replacement for your therapist.**
+> **Solace is a companion, not a replacement for your therapist.**
 > It is not a treatment, not a diagnosis, not a replacement for a therapist, and not a crisis
 > service. The crisis numbers on this page are for real and always available.
 
 ### Design thesis
 
-The page is a translation of Between's original botanical design language into a dark, fluid
+The page is a translation of Solace's original botanical design language into a dark, fluid
 system:
 
 | Original (light, botanical) | Current (dark, fluid) |
@@ -81,12 +81,12 @@ texture and the voice.
 - The companion creature from the original app, re-skinned for dark. Its eyes follow the pointer,
   and its mood follows what you do: `rest`, then `calm` once you pick a step, `low` at the journal
   step, `joyful` after you join the waitlist.
-- A waitlist form that stores your address in `localStorage` and confirms it quietly. No backend,
-  no third party.
+- A waitlist form that POSTs to `/api/waitlist`, stores the address in PostgreSQL, and confirms it
+  quietly. No analytics, no third-party scripts.
 - Full English and বাংলা. A globe icon switches language, and the `lang` attribute, the font
   stack and the type scale all follow.
 - A full-width 12-column content grid below the fold: label column, content column, hairline
-  between.
+  Solace.
 - A typographic crisis band that sets the Kaan Pete Roi number as display type, with *Call Kaan*
   and *Call 999* as tap targets.
 - A rem-based layout that scales proportionally from 320px to 1920px.
@@ -107,8 +107,8 @@ texture and the voice.
 | Smooth scroll | **Lenis 1.3** | `import Lenis from "lenis"` in a client component |
 | Graphics | **WebGL fluid solver** | `apps/landing/public/fluid.js`, adapted from Dobryakov's MIT project |
 | Fonts | **Onest**, **Fraunces**, **Noto Sans Bengali** | Via `next/font/google`, self-hosted at build |
-| Storage | `localStorage` | Language preference and waitlist emails |
-| Backend | **None** | No API routes, no database, no environment variables |
+| Storage | `localStorage` + PostgreSQL | Language preference on device; waitlist emails in the database |
+| Backend | Route handlers | `/api/waitlist` and `/docs/export`; `WAITLIST_DATABASE_URL` required |
 
 ---
 
@@ -150,7 +150,7 @@ npx tsc --noEmit
 
 ```
 .
-├── app/
+├── apps/
 │   ├── landing/               # Next.js landing page
 │   │   ├── app/
 │   │   │   ├── layout.tsx            # Fonts, metadata, root shell
@@ -171,11 +171,11 @@ npx tsc --noEmit
 │   │   │   ├── fluid.js              # The WebGL ink solver (MIT, see header)
 │   │   │   └── sw.js                 # Minimal service worker
 │   │   └── package.json
-│   └── mobile/                  # Flutter app (Android)
+│   └── mobile/                # Flutter app (Android)
 ├── packages/
-│   └── design-tokens/           # Colour, type, spacing and motion as JSON
-├── docs/                        # README preview images
-├── DESIGN_SYSTEM.md             # Full token + component reference
+│   └── design-tokens/         # Colour, type, spacing and motion as JSON
+├── docs/                      # README preview images
+├── docs/TECHNICAL.md           # Full token + component reference
 └── README.md
 ```
 
@@ -262,12 +262,14 @@ produces a fully static site in `apps/landing/out/`.
 
 ## License
 
-The fluid simulation in `apps/landing/public/fluid.js` is MIT licensed and attributed above. The rest
-of the source has no licence yet. Add a `LICENSE` file before publishing publicly.
+The repository is MIT licensed; see `LICENSE`. The fluid simulation in
+`apps/landing/public/fluid.js` is MIT licensed and attributed above. Survey instruments and their
+wording are not covered by that licence — see `apps/mobile/README.md` for the clinical and licence
+sign-off still required before public release.
 
 ---
 
 <p align="center">
-  <sub>© 2026 Between. Engineered for deep work. Not a clinical service, not a treatment, and
+  <sub>© 2026 Solace. Engineered for deep work. Not a clinical service, not a treatment, and
   not a crisis line.</sub>
 </p>

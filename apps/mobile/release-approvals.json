@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "clinicalReview": {
+    "status": "pending",
+    "approvedBy": null,
+    "approvedAt": null,
+    "items": [
+      "PHQ-9 wording",
+      "GAD-7 wording",
+      "PCL-5 wording",
+      "IES-R wording",
+      "Bangla translations",
+      "routing decisions",
+      "baseline outcome wording"
+    ]
+  },
+  "crisisResourceReview": {
+    "status": "pending",
+    "approvedBy": null,
+    "approvedAt": null
+  },
+  "privacyReview": {
+    "status": "pending",
+    "approvedBy": null,
+    "approvedAt": null
+  },
+  "securityReview": {
+    "status": "pending",
+    "approvedBy": null,
+    "approvedAt": null
+  },
+  "playPolicyReview": {
+    "status": "pending",
+    "approvedBy": null,
+    "approvedAt": null
+  }
+}
