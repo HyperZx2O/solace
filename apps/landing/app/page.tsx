@@ -6,14 +6,14 @@ import { HeroCompanion, type CompanionState } from "@/components/hero-companion"
 import { LanguageSwitch, useI18n } from "@/lib/i18n";
 import { SmoothScroll } from "@/components/smooth-scroll";
 
-const WAITLIST_KEY = "between.waitlist";
-
 export default function LandingPage() {
   const { t } = useI18n();
   const [ready, setReady] = useState(false);
   const [step, setStep] = useState(0);
   const [tile, setTile] = useState<number | null>(null);
   const [email, setEmail] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
   const belowRef = useRef<HTMLDivElement>(null);
 
   // One emotional anchor: the creature mirrors what the visitor just did.
@@ -60,10 +60,10 @@ export default function LandingPage() {
     };
   }, []);
 
-  const heading = t("Every day between sessions.", "সেশনের মাঝের প্রতিদিন।");
+  const heading = t("Solace", "Solace");
   const sub = t(
-    "The hour in the room is real. The other days are where sleep, work, and memory actually happen.",
-    "ঘণ্টাটা রুমে সত্যি। বাকি দিনগুলোতেই ঘুম, কাজ, আর স্মৃতি আসলে ঘটে।",
+    "For the days that matter.",
+    "গুরুত্বপূর্ণ দিনগুলোর জন্য",
   );
 
   const steps = [
@@ -136,22 +136,36 @@ export default function LandingPage() {
     },
   ];
 
-  function submitWaitlist(e: React.FormEvent) {
+  async function submitWaitlist(e: React.FormEvent) {
     e.preventDefault();
-    const form = e.currentTarget;
-    const input = form.querySelector("input");
-    if (!input) return;
-    const value = input.value.trim();
-    if (!value) return;
+    const form = e.currentTarget as HTMLFormElement;
+    const value = String(new FormData(form).get("email") ?? "").trim();
+    const trap = String(new FormData(form).get("website") ?? "");
+    if (!value || saving) return;
+
+    setSaving(true);
+    setSaveError(null);
     try {
-      const raw = window.localStorage.getItem(WAITLIST_KEY);
-      const list: string[] = raw ? JSON.parse(raw) : [];
-      if (!list.includes(value)) list.push(value);
-      window.localStorage.setItem(WAITLIST_KEY, JSON.stringify(list));
+      const res = await fetch("/api/waitlist", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ email: value, website: trap }),
+      });
+      const data = await res.json().catch(() => ({ ok: false }));
+      if (!res.ok || !data.ok) {
+        setSaveError(
+          res.status === 429
+            ? t("Too many tries — wait a minute.", "অনেকবার চেষ্টা হয়েছে — একটু অপেক্ষা করুন।")
+            : t("That didn't save. Please try again.", "সংরক্ষণ হয়নি। আবার চেষ্টা করুন।"),
+        );
+        return;
+      }
+      setEmail(value);
     } catch {
-      /* storage unavailable — still confirm to the user */
+      setSaveError(t("That didn't save. Please try again.", "সংরক্ষণ হয়নি। আবার চেষ্টা করুন।"));
+    } finally {
+      setSaving(false);
     }
-    setEmail(value);
   }
 
   return (
@@ -169,7 +183,7 @@ export default function LandingPage() {
                 <path d="M2.5 9c2.5 0 2.5 4.2 5 4.2S10 9 12 9s2.5 4.2 5 4.2S19.5 9 21.5 9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
                 <path d="M2.5 15c2.5 0 2.5 4.2 5 4.2S10 15 12 15s2.5 4.2 5 4.2S19.5 15 21.5 15" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" opacity="0.5" />
               </svg>
-              Between
+              Solace
             </a>
 
             <nav className="fs-nav-links" aria-label={t("Primary", "প্রধান")}>
@@ -218,12 +232,18 @@ export default function LandingPage() {
                     <input
                       className="fs-input"
                       type="email"
+                      name="email"
                       required
+                      autoComplete="email"
                       placeholder={t("Enter your email", "আপনার ইমেইল")}
                       aria-label={t("Enter your email", "আপনার ইমেইল")}
                     />
-                    <button className="fs-pill" type="submit">{t("Join Waitlist", "ওয়েটলিস্টে যোগ")}</button>
+                    <input className="fs-trap" type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
+                    <button className="fs-pill" type="submit" disabled={saving} aria-busy={saving}>
+                      {t("Join Waitlist", "ওয়েটলিস্টে যোগ")}
+                    </button>
                   </div>
+                  {saveError ? <p className="fs-error" role="alert">{saveError}</p> : null}
                 </form>
               )}
             </div>
@@ -234,21 +254,21 @@ export default function LandingPage() {
           </div>
 
           <footer className={`fs-footer fs-reveal ${ready ? "in" : ""}`} style={{ transitionDelay: "1500ms" }}>
-            © 2026 Between — engineered for deep work.
+            © 2026 Solace — engineered for deep work.
           </footer>
         </section>
 
         <div className="fs-below" ref={belowRef}>
-          {/* A day with Between — stepper with giant numerals */}
+          {/* A day with Solace — stepper with giant numerals */}
           <section className="fs-row fs-scroll" id="how-it-works" data-scroll="0">
             <div className="fs-row-head">
-              <h2>{t("A day with Between", "Between-এর সঙ্গে একটা দিন")}</h2>
+              <h2>{t("A day with Solace", "Solace-এর সঙ্গে একটা দিন")}</h2>
               <p className="fs-row-note">
                 {t("Three small things. No streak to protect, and a missed day changes nothing.", "তিনটা ছোট জিনিস। কোনো ধারাবাহিকতা রক্ষা করতে হয় না, একটা দিন বাদ পড়লেও কিছু বদলায় না।")}
               </p>
             </div>
 
-            <div className="fs-steps" role="tablist" aria-label={t("A day with Between", "Between-এর সঙ্গে একটা দিন")}>
+            <div className="fs-steps" role="tablist" aria-label={t("A day with Solace", "Solace-এর সঙ্গে একটা দিন")}>
               {steps.map((s, i) => (
                 <button
                   key={s.name}
@@ -363,10 +383,13 @@ export default function LandingPage() {
                       </svg>
                     </span>
                     <span className="fs-release-name">Android</span>
-                    <span className="fs-release-state">
-                      <span className="fs-pulse" aria-hidden="true" />
-                      {t("Play Store — soon", "প্লে স্টোর — শীঘ্রই")}
-                    </span>
+                    <a
+                      className="fs-release-state"
+                      href="https://github.com/HyperZx2O/solace/releases"
+                      rel="noopener noreferrer"
+                    >
+                      {t("GitHub Releases — APK", "গিটহাব রিলিজ — APK")}
+                    </a>
                   </div>
 
                   <div className="fs-panel-form">
@@ -383,12 +406,16 @@ export default function LandingPage() {
                           <input
                             className="fs-input"
                             type="email"
+                            name="email"
                             required
+                            autoComplete="email"
                             placeholder={t("Enter your email", "আপনার ইমেইল")}
                             aria-label={t("Enter your email", "আপনার ইমেইল")}
                           />
-                          <button className="fs-pill" type="submit">{t("Join Waitlist", "ওয়েটলিস্টে যোগ")}</button>
+                          <input className="fs-trap" type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
+                          <button className="fs-pill" type="submit" disabled={saving} aria-busy={saving}>{t("Join Waitlist", "ওয়েটলিস্টে যোগ")}</button>
                         </div>
+                        {saveError ? <p className="fs-error" role="alert">{saveError}</p> : null}
                       </form>
                     )}
                     <p className="fs-panel-note">
