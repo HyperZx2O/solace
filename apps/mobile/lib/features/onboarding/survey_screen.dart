@@ -459,7 +459,7 @@ class _SurveyClosingScreenState extends ConsumerState<SurveyClosingScreen> {
       final current = ref.read(onboardingProvider);
       await ref
           .read(onboardingProvider.notifier)
-          .update(current.copyWith(step: 5));
+          .update(current.copyWith(step: 6));
       if (!mounted) return;
       context.push('/onboarding/results');
     });

@@ -206,11 +206,41 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get welcomeIntro =>
-      'Solace is a companion for the days between therapy appointments. It is not therapy, not a diagnosis, and not a crisis service.';
+      'Solace থেরাপি অ্যাপয়েন্টমেন্টের মধ্যবর্তী দিনগুলোর জন্য একটি সঙ্গী। এটি থেরাপি নয়, রোগ নির্ণয় নয় এবং সংকটকালীন সেবা নয়।';
 
   @override
   String get welcomeNotTherapy =>
-      'Your therapist works with you once a week. We work with you every day.';
+      'আপনার থেরাপিস্ট সপ্তাহে একবার আপনার সাথে কাজ করেন। আমরা প্রতিদিন আছি আপনার পাশে।';
+
+  @override
+  String get disclaimerTitle => 'Solace একটি সঙ্গী, রোগ নির্ণয়ের মাধ্যম নয়';
+
+  @override
+  String get disclaimerIntro =>
+      'Solace থেরাপি সেশনের মধ্যবর্তী সময়ে আপনার মানসিক সুস্থতাকে সহায়তা করে। এটি কোনো অবস্থার রোগ নির্ণয়, চিকিৎসা বা প্রতিরোধ করে না।';
+
+  @override
+  String get disclaimerScores =>
+      'চেক-ইন স্কোর আপনার উত্তরভিত্তিক আত্ম-প্রতিফলনের সহায়ক। এগুলো চিকিৎসা মূল্যায়ন নয় এবং কোনো অবস্থা নিশ্চিত বা বাতিল করতে পারে না।';
+
+  @override
+  String get disclaimerCrisis =>
+      'Solace জরুরি সেবা নয় এবং জরুরি সেবায় যোগাযোগ করে না। নিজের ক্ষতি করার তাগিদ অনুভব করলে অ্যাপের সংকট নম্বর ব্যবহার করুন অথবা নিকটস্থ জরুরি বিভাগে যান।';
+
+  @override
+  String get disclaimerDoctor =>
+      'আপনার উদ্বেগ থেরাপিস্ট বা চিকিৎসকের সাথে আলোচনা করুন। শুধু অ্যাপের স্কোরের ভিত্তিতে চিকিৎসা সিদ্ধান্ত নেবেন না।';
+
+  @override
+  String get disclaimerUnderstand =>
+      'আমি বুঝি Solace একটি সঙ্গী অ্যাপ — রোগ নির্ণয়, চিকিৎসা বা জরুরি সেবা নয়।';
+
+  @override
+  String get disclaimerAckRequired => 'চালিয়ে যেতে বাক্সটি টিক দিন।';
+
+  @override
+  String get resultsDisclaimer =>
+      'এই উত্তরগুলো আপনাকে ভাবতে ও থেরাপিস্টের সাথে কথা বলতে সাহায্য করে। এগুলো রোগ নির্ণয় নয়।';
 
   @override
   String get welcomeCrisisLink => 'Crisis numbers';

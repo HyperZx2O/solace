@@ -103,12 +103,13 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
 }
 
 String _resumeRoute(OnboardingState state) {
-  if (state.step >= 7) return '/onboarding/therapist';
-  if (state.step >= 6) return '/onboarding/prefs';
-  if (state.step >= 5) return '/onboarding/results';
-  if (state.step >= 4) return '/onboarding/survey';
-  if (state.step >= 3) return '/onboarding/restriction';
-  if (state.step >= 2) return '/onboarding/consent';
+  if (state.step >= 8) return '/onboarding/therapist';
+  if (state.step >= 7) return '/onboarding/prefs';
+  if (state.step >= 6) return '/onboarding/results';
+  if (state.step >= 5) return '/onboarding/survey';
+  if (state.step >= 4) return '/onboarding/restriction';
+  if (state.step >= 3) return '/onboarding/consent';
+  if (state.step >= 2) return '/onboarding/disclaimer';
   if (state.step >= 1) return '/onboarding/account';
   return '/onboarding/welcome';
 }

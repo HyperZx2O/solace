@@ -214,6 +214,36 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your therapist works with you once a week. We work with you every day.';
 
   @override
+  String get disclaimerTitle => 'Solace is a companion, not a diagnosis';
+
+  @override
+  String get disclaimerIntro =>
+      'Solace supports your wellbeing between therapy sessions. It does not diagnose, treat, or prevent any condition.';
+
+  @override
+  String get disclaimerScores =>
+      'Check-in scores are self-reflection aids based on your answers. They are not medical assessments and cannot confirm or rule out a condition.';
+
+  @override
+  String get disclaimerCrisis =>
+      'Solace is not an emergency service and does not contact emergency services. If you might act on urges to harm yourself, use the crisis numbers in the app or go to your nearest emergency department.';
+
+  @override
+  String get disclaimerDoctor =>
+      'Discuss concerns with your therapist or doctor. Do not make medical decisions based only on app scores.';
+
+  @override
+  String get disclaimerUnderstand =>
+      'I understand Solace is a companion tool — not a diagnosis, treatment, or emergency service.';
+
+  @override
+  String get disclaimerAckRequired => 'Please tick the box to continue.';
+
+  @override
+  String get resultsDisclaimer =>
+      'These answers help you reflect and talk with your therapist. They are not a diagnosis.';
+
+  @override
   String get welcomeCrisisLink => 'Crisis numbers';
 
   @override

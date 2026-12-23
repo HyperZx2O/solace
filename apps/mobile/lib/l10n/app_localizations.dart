@@ -497,6 +497,54 @@ abstract class AppLocalizations {
   /// pending_clinical_review
   ///
   /// In en, this message translates to:
+  /// **'Solace is a companion, not a diagnosis'**
+  String get disclaimerTitle;
+
+  /// pending_clinical_review
+  ///
+  /// In en, this message translates to:
+  /// **'Solace supports your wellbeing between therapy sessions. It does not diagnose, treat, or prevent any condition.'**
+  String get disclaimerIntro;
+
+  /// pending_clinical_review
+  ///
+  /// In en, this message translates to:
+  /// **'Check-in scores are self-reflection aids based on your answers. They are not medical assessments and cannot confirm or rule out a condition.'**
+  String get disclaimerScores;
+
+  /// pending_clinical_review
+  ///
+  /// In en, this message translates to:
+  /// **'Solace is not an emergency service and does not contact emergency services. If you might act on urges to harm yourself, use the crisis numbers in the app or go to your nearest emergency department.'**
+  String get disclaimerCrisis;
+
+  /// pending_clinical_review
+  ///
+  /// In en, this message translates to:
+  /// **'Discuss concerns with your therapist or doctor. Do not make medical decisions based only on app scores.'**
+  String get disclaimerDoctor;
+
+  /// pending_clinical_review
+  ///
+  /// In en, this message translates to:
+  /// **'I understand Solace is a companion tool — not a diagnosis, treatment, or emergency service.'**
+  String get disclaimerUnderstand;
+
+  /// pending_clinical_review
+  ///
+  /// In en, this message translates to:
+  /// **'Please tick the box to continue.'**
+  String get disclaimerAckRequired;
+
+  /// pending_clinical_review
+  ///
+  /// In en, this message translates to:
+  /// **'These answers help you reflect and talk with your therapist. They are not a diagnosis.'**
+  String get resultsDisclaimer;
+
+  /// pending_clinical_review
+  ///
+  /// In en, this message translates to:
   /// **'Crisis numbers'**
   String get welcomeCrisisLink;
 

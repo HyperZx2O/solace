@@ -52,7 +52,7 @@ class _TherapistPromptScreenState extends ConsumerState<TherapistPromptScreen> {
                 : _value.text.trim(),
             onboardingCompletedAt:
                 current.onboardingCompletedAt ?? DateTime.now().toUtc(),
-            step: 8,
+            step: 9,
           ),
         );
     if (!mounted) return;

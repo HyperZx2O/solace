@@ -136,7 +136,7 @@ class _PrefsScreenState extends ConsumerState<PrefsScreen> {
             label: l10n.commonContinue,
             onPressed: () async {
               final router = GoRouter.of(context);
-              await _save(step: 7);
+              await _save(step: 8);
               router.push('/onboarding/therapist');
             },
           ),

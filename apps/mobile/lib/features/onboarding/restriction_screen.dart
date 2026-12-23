@@ -30,7 +30,7 @@ class _RestrictionScreenState extends ConsumerState<RestrictionScreen> {
     }
     await ref
         .read(onboardingProvider.notifier)
-        .update(current.copyWith(step: 4));
+        .update(current.copyWith(step: 5));
     if (!mounted) return;
     context.push('/onboarding/survey');
   }

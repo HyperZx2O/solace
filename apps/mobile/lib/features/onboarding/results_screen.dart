@@ -38,7 +38,7 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
     final current = ref.read(onboardingProvider);
     await ref
         .read(onboardingProvider.notifier)
-        .update(current.copyWith(firstName: _firstName.text.trim(), step: 6));
+        .update(current.copyWith(firstName: _firstName.text.trim(), step: 7));
     if (!mounted) return;
     context.push('/onboarding/prefs');
   }
@@ -96,6 +96,8 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
                 ? l10n.resultsRestrictionNone
                 : l10n.resultsRestrictionRestricted,
           ),
+          const SizedBox(height: 12),
+          Text(l10n.resultsDisclaimer),
           if (!phq9.complete) ...[
             const SizedBox(height: 16),
             Text(

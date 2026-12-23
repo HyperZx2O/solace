@@ -7,6 +7,7 @@ import 'package:solace/features/crisis/crisis_screen.dart';
 import 'package:solace/features/grounding/grounding_screen.dart';
 import 'package:solace/features/onboarding/account_screen.dart';
 import 'package:solace/features/onboarding/consent_screen.dart';
+import 'package:solace/features/onboarding/disclaimer_screen.dart';
 import 'package:solace/features/onboarding/onboarding_state.dart';
 import 'package:solace/features/onboarding/prefs_screen.dart';
 import 'package:solace/features/onboarding/restriction_screen.dart';
@@ -65,6 +66,7 @@ void main() {
     'welcome': const WelcomeScreen(),
     'account': const AccountScreen(),
     'under18': const Under18Screen(),
+    'disclaimer': const DisclaimerScreen(),
     'consent': const ConsentScreen(),
     'restriction': const RestrictionScreen(),
     'survey': const SurveyScreen(),
@@ -112,6 +114,41 @@ void main() {
     await tester.pumpAndSettle();
     expect(button().onPressed, isNotNull);
     container.dispose();
+  });
+
+  testWidgets('disclaimer acknowledgement gates continue', (tester) async {
+    final container = _container(readyState.copyWith(step: 2));
+    await tester.pumpWidget(_wrap(container, const DisclaimerScreen()));
+    await tester.pump();
+    ElevatedButton button() =>
+        tester.widget<ElevatedButton>(find.byType(ElevatedButton).first);
+    expect(button().onPressed, isNull);
+    await tester.ensureVisible(find.byType(CheckboxListTile));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(CheckboxListTile));
+    await tester.pumpAndSettle();
+    expect(button().onPressed, isNotNull);
+    final state = container.read(onboardingProvider);
+    expect(state.disclaimerAck, isTrue);
+    expect(state.disclaimerAckAt, isNotNull);
+    container.dispose();
+  });
+
+  test('stale disclaimer version resets ack and caps step', () {
+    final restored = OnboardingState.fromJson(<String, dynamic>{
+      'version': 1,
+      'step': 6,
+      'disclaimerAck': true,
+      'disclaimerTextVersion': 'disclaimer-v0',
+    });
+    expect(restored.disclaimerAck, isFalse);
+    expect(restored.step, 1);
+
+    final current = OnboardingState.fromJson(
+      const OnboardingState(disclaimerAck: true, step: 6).toJson(),
+    );
+    expect(current.disclaimerAck, isTrue);
+    expect(current.step, 6);
   });
 
   testWidgets('item 9 overlay appears at rating 1 and logs an event', (

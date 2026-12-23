@@ -26,6 +26,10 @@ const List<String> requiredConsentItems = <String>[
 
 const String consentTextVersion = 'onboarding-consent-v1';
 
+/// Bump when disclaimer copy changes: stored acknowledgments with an older
+/// version are discarded and the step must be re-acknowledged.
+const String disclaimerTextVersion = 'disclaimer-v1';
+
 @immutable
 class OnboardingState {
   const OnboardingState({
@@ -47,6 +51,8 @@ class OnboardingState {
     this.therapistValue = '',
     this.item9FlaggedAt,
     this.restrictionAck = false,
+    this.disclaimerAck = false,
+    this.disclaimerAckAt,
     this.onboardingCompletedAt,
     this.savedAt,
   });
@@ -71,6 +77,8 @@ class OnboardingState {
   final String therapistValue;
   final DateTime? item9FlaggedAt;
   final bool restrictionAck;
+  final bool disclaimerAck;
+  final DateTime? disclaimerAckAt;
   final DateTime? onboardingCompletedAt;
   final DateTime? savedAt;
 
@@ -111,6 +119,8 @@ class OnboardingState {
     String? therapistValue,
     DateTime? item9FlaggedAt,
     bool? restrictionAck,
+    bool? disclaimerAck,
+    DateTime? disclaimerAckAt,
     DateTime? onboardingCompletedAt,
     DateTime? savedAt,
   }) {
@@ -133,6 +143,8 @@ class OnboardingState {
       therapistValue: therapistValue ?? this.therapistValue,
       item9FlaggedAt: item9FlaggedAt ?? this.item9FlaggedAt,
       restrictionAck: restrictionAck ?? this.restrictionAck,
+      disclaimerAck: disclaimerAck ?? this.disclaimerAck,
+      disclaimerAckAt: disclaimerAckAt ?? this.disclaimerAckAt,
       onboardingCompletedAt:
           onboardingCompletedAt ?? this.onboardingCompletedAt,
       savedAt: savedAt ?? this.savedAt,
@@ -159,15 +171,25 @@ class OnboardingState {
     'therapistValue': therapistValue,
     'item9FlaggedAt': item9FlaggedAt?.toIso8601String(),
     'restrictionAck': restrictionAck,
+    'disclaimerAck': disclaimerAck,
+    'disclaimerAckAt': disclaimerAckAt?.toIso8601String(),
+    'disclaimerTextVersion': disclaimerTextVersion,
     'onboardingCompletedAt': onboardingCompletedAt?.toIso8601String(),
     'savedAt': savedAt?.toIso8601String(),
   };
 
   static OnboardingState fromJson(Map<String, dynamic> json) {
     String? date(String key) => json[key] as String?;
+    final ackValid =
+        json['disclaimerTextVersion'] == disclaimerTextVersion &&
+        (json['disclaimerAck'] as bool? ?? false);
+    final rawStep = json['step'] as int? ?? 0;
+    final completed = json['onboardingCompletedAt'] != null;
     return OnboardingState(
       ready: true,
-      step: json['step'] as int? ?? 0,
+      // Unacknowledged states resume before the disclaimer step so the
+      // acknowledgment cannot be skipped by restoring an old save.
+      step: (!ackValid && !completed && rawStep > 1) ? 1 : rawStep,
       under18: json['under18'] as bool? ?? false,
       postponed: json['postponed'] as bool? ?? false,
       consents:
@@ -198,6 +220,8 @@ class OnboardingState {
       therapistValue: json['therapistValue'] as String? ?? '',
       item9FlaggedAt: DateTime.tryParse(date('item9FlaggedAt') ?? ''),
       restrictionAck: json['restrictionAck'] as bool? ?? false,
+      disclaimerAck: ackValid,
+      disclaimerAckAt: ackValid ? DateTime.tryParse(date('disclaimerAckAt') ?? '') : null,
       onboardingCompletedAt: DateTime.tryParse(
         date('onboardingCompletedAt') ?? '',
       ),

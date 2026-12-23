@@ -14,6 +14,7 @@ import '../features/home/home_screen.dart';
 import '../features/home/task_checkin_sheets.dart';
 import '../features/journals/journals_screens.dart';
 import '../features/onboarding/account_screen.dart';
+import '../features/onboarding/disclaimer_screen.dart';
 import '../features/onboarding/onboarding_screens.dart';
 import '../features/onboarding/scheduled_survey_screen.dart';
 import '../features/onboarding/welcome_screen.dart';
@@ -124,6 +125,10 @@ GoRouter buildRouter(AuthSession session, {bool demoMode = true}) {
       GoRoute(
         path: '/onboarding/under18',
         builder: (_, _) => const Under18Screen(),
+      ),
+      GoRoute(
+        path: '/onboarding/disclaimer',
+        builder: (_, _) => const DisclaimerScreen(),
       ),
       GoRoute(
         path: '/onboarding/consent',

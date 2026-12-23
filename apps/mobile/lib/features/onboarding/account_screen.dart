@@ -69,7 +69,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
           .read(onboardingProvider.notifier)
           .update(ref.read(onboardingProvider).copyWith(step: 2));
       if (!mounted) return;
-      context.push('/onboarding/consent');
+      context.push('/onboarding/disclaimer');
       return;
     }
     if (!emailOk || !passwordOk) {
@@ -97,7 +97,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
           .read(onboardingProvider.notifier)
           .update(ref.read(onboardingProvider).copyWith(step: 2));
       if (!mounted) return;
-      context.push('/onboarding/consent');
+      context.push('/onboarding/disclaimer');
     } catch (_) {
       if (!mounted) return;
       // Never echo a server error that could carry personal data.

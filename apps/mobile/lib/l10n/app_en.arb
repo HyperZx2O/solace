@@ -77,6 +77,46 @@
     "description": "pending_clinical_review",
     "status": "pending_clinical_review"
   },
+  "disclaimerTitle": "Solace is a companion, not a diagnosis",
+  "@disclaimerTitle": {
+    "description": "pending_clinical_review",
+    "status": "pending_clinical_review"
+  },
+  "disclaimerIntro": "Solace supports your wellbeing between therapy sessions. It does not diagnose, treat, or prevent any condition.",
+  "@disclaimerIntro": {
+    "description": "pending_clinical_review",
+    "status": "pending_clinical_review"
+  },
+  "disclaimerScores": "Check-in scores are self-reflection aids based on your answers. They are not medical assessments and cannot confirm or rule out a condition.",
+  "@disclaimerScores": {
+    "description": "pending_clinical_review",
+    "status": "pending_clinical_review"
+  },
+  "disclaimerCrisis": "Solace is not an emergency service and does not contact emergency services. If you might act on urges to harm yourself, use the crisis numbers in the app or go to your nearest emergency department.",
+  "@disclaimerCrisis": {
+    "description": "pending_clinical_review",
+    "status": "pending_clinical_review"
+  },
+  "disclaimerDoctor": "Discuss concerns with your therapist or doctor. Do not make medical decisions based only on app scores.",
+  "@disclaimerDoctor": {
+    "description": "pending_clinical_review",
+    "status": "pending_clinical_review"
+  },
+  "disclaimerUnderstand": "I understand Solace is a companion tool — not a diagnosis, treatment, or emergency service.",
+  "@disclaimerUnderstand": {
+    "description": "pending_clinical_review",
+    "status": "pending_clinical_review"
+  },
+  "disclaimerAckRequired": "Please tick the box to continue.",
+  "@disclaimerAckRequired": {
+    "description": "pending_clinical_review",
+    "status": "pending_clinical_review"
+  },
+  "resultsDisclaimer": "These answers help you reflect and talk with your therapist. They are not a diagnosis.",
+  "@resultsDisclaimer": {
+    "description": "pending_clinical_review",
+    "status": "pending_clinical_review"
+  },
   "welcomeCrisisLink": "Crisis numbers",
   "@welcomeCrisisLink": {
     "description": "pending_clinical_review",

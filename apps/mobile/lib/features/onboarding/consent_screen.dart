@@ -106,7 +106,7 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
     final current = ref.read(onboardingProvider);
     await ref
         .read(onboardingProvider.notifier)
-        .update(current.copyWith(step: 3));
+        .update(current.copyWith(step: 4));
     final runtime = ref.read(syncRuntimeProvider);
     if (runtime != null) {
       for (final item in consentItems) {
@@ -141,7 +141,7 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
     return OnboardingScaffold(
       title: l10n.consentTitle,
       onBack: () =>
-          context.canPop() ? context.pop() : context.go('/onboarding/account'),
+          context.canPop() ? context.pop() : context.go('/onboarding/disclaimer'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
