@@ -17,7 +17,6 @@ required = (
     "crisisResourceReview",
     "privacyReview",
     "securityReview",
-    "playPolicyReview",
 )
 pending = []
 for key in required:

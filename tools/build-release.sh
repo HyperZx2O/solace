@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Local signed Android App Bundle build. Never uploads.
-# Requires: Java 21 (JAVA_HOME), local Android signing files,
-# API_BASE_URL + APP_ENV dart-defines (fail-fast: no silent hostless AABs).
+# Local signed Android APK build for GitHub Releases. Never uploads.
+# Requires: Java 21 (JAVA_HOME), local Android signing files (key.properties
+# + solace-release.jks, kept outside the repo), API_BASE_URL (https) +
+# APP_ENV dart-defines. Optional UPDATE_BASE_URL emits update-manifest.json.
 set -euo pipefail
 
 API_BASE_URL="${API_BASE_URL:-}"
@@ -36,25 +37,32 @@ echo "== pub get =="
 flutter pub get
 echo "== analyze =="
 flutter analyze
-echo "== build release AAB =="
-flutter build appbundle --release \
+echo "== build signed release APKs (split per ABI) =="
+flutter build apk --release --split-per-abi \
   --dart-define=API_BASE_URL="$API_BASE_URL" \
   --dart-define=APP_ENV="$APP_ENV" \
   --dart-define=DEMO_MODE=false
 
-AAB="build/app/outputs/bundle/release/app-release.aab"
-test -s "$AAB" || { echo "ERROR: release AAB missing: $AAB" >&2; exit 1; }
-if ! jarsigner -verify "$AAB" 2>&1 | grep -q 'jar verified'; then
-  echo "ERROR: release AAB is not signed." >&2
-  exit 1
-fi
 mkdir -p target
-cp "$AAB" target/app-release.aab
+for apk in build/app/outputs/flutter-apk/app-*-release.apk; do
+  test -s "$apk" || { echo "ERROR: release APK missing: $apk" >&2; exit 1; }
+  if ! jarsigner -verify "$apk" 2>&1 | grep -q 'jar verified'; then
+    echo "ERROR: release APK is not signed: $apk" >&2
+    exit 1
+  fi
+  echo "== secret scan: $apk =="
+  python3 "$ROOT/tools/security/scan_secrets.py" "$apk"
+  python3 "$ROOT/tools/security/check_16kb.py" "$apk"
+  cp "$apk" target/
+done
 
-echo "== secret scan =="
-python3 "$ROOT/tools/security/scan_secrets.py" target/app-release.aab
+if [[ -n "${UPDATE_BASE_URL:-}" ]]; then
+  echo "== update manifest =="
+  python3 "$ROOT/tools/release/generate_update_manifest.py" \
+    target/app-arm64-v8a-release.apk "$UPDATE_BASE_URL"
+fi
 
 echo "== checksums =="
-(cd target && sha256sum app-release.aab > ../release-checksums.txt)
+(cd target && sha256sum app-*-release.apk > ../release-checksums.txt)
 sha256sum -c release-checksums.txt
-echo "Built: apps/mobile/target/app-release.aab"
+echo "Built: apps/mobile/target/app-*-release.apk"

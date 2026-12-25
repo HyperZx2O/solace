@@ -127,11 +127,17 @@ Output `dist/tokens.css` (landing) and `../../apps/mobile/lib/design/tokens.g.da
 
 ## Release (Phase 15)
 
+Distribution is GitHub Releases only (no Play Store, no AAB). Signed
+split APKs are built locally with your own keystore (kept outside the
+repo) via `tools/build-release.sh`, which verifies signatures, scans
+for secrets, checks 16 KB alignment, writes `release-checksums.txt`,
+and emits `update-manifest.json` when `UPDATE_BASE_URL` is set.
+
 ```bash
-# Build signed release APK (requires SIGNING_KEY secret)
-flutter assemble release --split-per-abi
-# Checksums: sha256sum target/app-release-*.bin > release-checksums.txt
-# Upload to GitHub Draft Release (manual)
+API_BASE_URL=https://your-api UPDATE_BASE_URL=https://your-release-base \
+  ./tools/build-release.sh   # from repo root; uploads nothing
+# Attach apps/mobile/target/app-*-release.apk + release-checksums.txt
+# (+ update-manifest.json) to a GitHub draft release manually.
 ```
 
 - `allowBackup="false"`; `network_security_config.xml` locks cleartext.

@@ -28,10 +28,5 @@
     "status": "pending",
     "approvedBy": null,
     "approvedAt": null
-  },
-  "playPolicyReview": {
-    "status": "pending",
-    "approvedBy": null,
-    "approvedAt": null
   }
 }
