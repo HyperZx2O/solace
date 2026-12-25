@@ -4,6 +4,7 @@ import { DeviceService } from './device.service';
 import { NotificationPreferenceRepository } from './notification-preference.repository';
 import { NotificationPreferenceService } from './notification-preference.service';
 import { DeviceController, NotificationPreferenceController } from './notifications.controller';
+import { FcmPushSender, SendGridEmailSender, WebhookSmsSender } from './notification-sender';
 
 @Module({
   controllers: [DeviceController, NotificationPreferenceController],
@@ -12,7 +13,10 @@ import { DeviceController, NotificationPreferenceController } from './notificati
     DeviceService,
     NotificationPreferenceRepository,
     NotificationPreferenceService,
+    FcmPushSender,
+    SendGridEmailSender,
+    WebhookSmsSender,
   ],
-  exports: [DeviceService, NotificationPreferenceService],
+  exports: [DeviceService, NotificationPreferenceService, FcmPushSender, SendGridEmailSender, WebhookSmsSender],
 })
 export class NotificationsModule {}

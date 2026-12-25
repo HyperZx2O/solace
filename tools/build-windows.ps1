@@ -77,6 +77,11 @@ if ($demoDebug) {
 }
 
 $root = (Resolve-Path "$PSScriptRoot/..").Path
+if (-not $Debug) {
+  Write-Host '== release approvals =='
+  & python3 (Join-Path $root 'tools/security/check_release_approvals.py')
+  if ($LASTEXITCODE -ne 0) { throw 'Release approvals pending (see apps/mobile/release-approvals.json)' }
+}
 $mobile = Join-Path $root 'apps/mobile'
 Push-Location $mobile
 try {

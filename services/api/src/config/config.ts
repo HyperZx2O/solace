@@ -35,6 +35,10 @@ export interface AppConfig {
   readonly googleOAuthClientSecret: string | null;
   readonly googleOAuthCallbackUrl: string | null;
   readonly smsProviderKey: string | null;
+  readonly smsWebhookUrl: string | null;
+  readonly organisationSmsNumber: string | null;
+  readonly notificationFromEmail: string | null;
+  readonly trustProxyHops: number;
 
   readonly sentryDsn: string | null;
   readonly logLevel: LogLevel;
@@ -220,6 +224,17 @@ export function loadConfig(raw: NodeJS.ProcessEnv = process.env): AppConfig {
     problems.push('GOOGLE_OAUTH_CLIENT_ID, GOOGLE_OAUTH_CLIENT_SECRET and GOOGLE_OAUTH_CALLBACK_URL must all be set together');
   }
   const smsProviderKey = readString(raw, 'SMS_PROVIDER_KEY', problems, { required: isDeployed });
+  const smsWebhookUrl = readUrl(raw, 'SMS_WEBHOOK_URL', problems, ['https'], isDeployed);
+  const organisationSmsNumber = readString(raw, 'ORGANISATION_SMS_NUMBER', problems, {
+    required: isDeployed,
+  });
+  const notificationFromEmail = readString(raw, 'NOTIFICATION_FROM_EMAIL', problems, {
+    required: isDeployed,
+  });
+  if (notificationFromEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(notificationFromEmail)) {
+    problems.push('NOTIFICATION_FROM_EMAIL must be an email address');
+  }
+  const trustProxyHops = readInt(raw, 'TRUST_PROXY_HOPS', problems, { fallback: 0, min: 0, max: 5 });
 
   const sentryDsn = readUrl(raw, 'SENTRY_DSN', problems, ['https', 'http'], false);
   const logLevelText = readString(raw, 'LOG_LEVEL', problems) ?? 'info';
@@ -309,6 +324,10 @@ export function loadConfig(raw: NodeJS.ProcessEnv = process.env): AppConfig {
     googleOAuthClientSecret,
     googleOAuthCallbackUrl,
     smsProviderKey,
+    smsWebhookUrl,
+    organisationSmsNumber,
+    notificationFromEmail,
+    trustProxyHops,
     sentryDsn,
     logLevel: logLevelText as LogLevel,
     corsOrigins: Object.freeze([...corsOrigins]),

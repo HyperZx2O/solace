@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { CrisisAlert, CrisisEvent } from '@prisma/client';
 import { PrismaService } from '../../common/prisma.service';
 import { ApiError } from '../../common/errors';
-import { AlertState, CrisisTier, CrisisTrigger } from '../../common/enums';
+import { AlertState, ConnectionState, CrisisTier, CrisisTrigger, SafetyFlagReason } from '../../common/enums';
 import { transition, InvalidTransition } from './alert-state';
 
 export interface CreateCrisisEventInput {
@@ -145,6 +145,27 @@ export class CrisisRepository {
       where: { id: alertId },
       data: { checklist, resolvedAt: new Date() },
     });
+  }
+
+  /** Active therapist for a patient, or null. Only `active` connections count. */
+  async findActiveTherapist(patientId: string): Promise<{ id: string; email: string | null } | null> {
+    const conn = await this.prisma.connection.findFirst({
+      where: { patientId, state: ConnectionState.active },
+      include: { therapist: { select: { id: true, email: true } } },
+    });
+    return conn?.therapist ?? null;
+  }
+
+  async therapistDeviceTokens(therapistId: string): Promise<string[]> {
+    const rows = await this.prisma.deviceToken.findMany({
+      where: { userId: therapistId },
+      select: { fcmToken: true },
+    });
+    return rows.map((r) => r.fcmToken);
+  }
+
+  async createSafetyFlag(userId: string, reason: SafetyFlagReason): Promise<void> {
+    await this.prisma.safetyTeamFlag.create({ data: { userId, reason } });
   }
 
   listOpenAlertsForUsers(userIds: string[]): Promise<CrisisAlert[]> {

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Ack-gated companion disclaimer step in onboarding (commit 66f04ee).
+- Linux packaging: AppImage/DEB builders, hicolor icons, Flatpak manifest; Windows Inno Setup installer script; release-approvals gate wired into all platform release paths; 16 KB alignment check for Android artifacts; static update-manifest generator.
 - Phase 14 documentation: architecture, screens, offline, release docs added; usability + performance docs created; device-test log recorded.
 - Phase 13 CI workflow defined (`.github/workflows/app.yml`); `CODEOWNERS`; `.pre-commit.sh`.
 - Phase 12 performance rules adopted: creature stops on background, animations only via `transform`/`opacity`, `ListView.builder` for long lists.

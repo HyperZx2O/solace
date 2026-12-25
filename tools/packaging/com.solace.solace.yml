@@ -1,0 +1,29 @@
+app-id: com.solace.solace
+runtime: org.gnome.Platform
+runtime-version: '46'
+sdk: org.gnome.Sdk
+command: solace
+finish-args:
+  - --share=network
+  - --share=ipc
+  - --socket=fallback-x11
+  - --socket=wayland
+  - --device=dri
+  - --socket=session-bus
+  - --filesystem=home
+modules:
+  - name: solace
+    buildsystem: simple
+    build-commands:
+      - install -d /app/bin /app/lib /app/data
+      - cp -r bundle/* /app/
+      - install -Dm644 ../com.solace.solace.desktop /app/share/applications/com.solace.solace.desktop
+      - install -Dm644 ../com.solace.solace.png /app/share/icons/hicolor/512x512/apps/com.solace.solace.png
+    sources:
+      - type: dir
+        path: ../../apps/mobile/build/linux/x64/release/bundle
+        skip-checksum: true
+      - type: file
+        path: ../../apps/mobile/linux/packaging/com.solace.solace.desktop
+      - type: file
+        path: ../../apps/mobile/linux/packaging/icons/hicolor/512x512/apps/com.solace.solace.png

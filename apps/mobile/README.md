@@ -163,10 +163,10 @@ Totals, clusters, subscale means, published bands and provisional flags are calc
 
 ## Known limitations (MVP)
 
-- Onboarding answers and consent choices are encrypted locally and survive cold start. Server sync is not wired: the frozen `openapi.yaml` has no "survey by key" lookup, so the client cannot resolve a survey UUID for `POST /v1/surveys/{id}/responses`. This needs a contract change approved by both owners.
+- Onboarding answers and consent choices are encrypted locally and survive cold start. Survey sync resolves instruments via `GET /v1/surveys/by-key/{key}` (`lib/sync/api_sender.dart`); entries created offline drain through the sync queue on reconnect.
 - No root/tampering detection (recorded limitation; revisit before public release).
 - No crash reporting (FD-7): local redacted logs only.
 - Biometric lock falls back to device passcode when biometrics unavailable.
 
 
-Work is phase-gated: see the Phase Checklist in `docs/TECHNICAL.md`. Phases 0–14 are implemented; Phase 15 (signed release) is pending a signing key. A design/quality audit on 2026-11-12 found P0/P1 issues (crisis placeholder data, type system not wired, persistence claims) that must be fixed before release.
+Work is phase-gated: see the Phase Checklist in `docs/TECHNICAL.md`. Phases 0–14 are implemented; Phase 15 (signed release) is pending a signing key. The 2026-11-12 audit P0/P1 items (crisis placeholder data, type system, persistence claims, FLAG_SECURE) have since been addressed in code; a fresh audit + real-device QA pass against the release commit is still required before release.

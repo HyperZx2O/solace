@@ -59,9 +59,16 @@ jobs:
           flutter-version: '3.47.9'
           cache: true
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-      - name: Install SDK packages
-        run: yes | sdkmanager "platforms;android-36" "build-tools;36.0.0"
+        run: |
+          export ANDROID_SDK_ROOT="${ANDROID_SDK_ROOT:-$HOME/android-sdk}"
+          mkdir -p "$ANDROID_SDK_ROOT/cmdline-tools"
+          curl -fsSL -o /tmp/cmdline-tools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+          unzip -q /tmp/cmdline-tools.zip -d "$ANDROID_SDK_ROOT/cmdline-tools"
+          mv "$ANDROID_SDK_ROOT/cmdline-tools/cmdline-tools" "$ANDROID_SDK_ROOT/cmdline-tools/latest"
+          yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null
+          "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+          echo "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT" >> "$GITHUB_ENV"
       - name: Pub get
         working-directory: apps/mobile
         run: flutter pub get
@@ -91,6 +98,9 @@ jobs:
           storePassword=$STORE_PASSWORD
           storeFile=solace-release.jks
           EOF
+      - name: Release approvals gate
+        if: github.event_name != 'pull_request'
+        run: python3 tools/security/check_release_approvals.py
       - name: Build release AAB (signed)
         if: github.event_name != 'pull_request' && steps.signing.outputs.present == 'true'
         working-directory: apps/mobile
@@ -103,6 +113,7 @@ jobs:
             --dart-define=APP_ENV=prod \
             --dart-define=DEMO_MODE=false
           jarsigner -verify build/app/outputs/bundle/release/app-release.aab | grep -q 'jar verified'
+          python3 ../../tools/security/check_16kb.py build/app/outputs/bundle/release/app-release.aab
           python3 ../../tools/security/scan_secrets.py build/app/outputs/bundle/release/app-release.aab
           mkdir -p release-artifacts
           cp build/app/outputs/bundle/release/app-release.aab release-artifacts/
@@ -149,6 +160,9 @@ jobs:
       - name: Warn skipping Windows release
         if: github.event_name != 'pull_request' && steps.apiconfig.outputs.present != 'true'
         run: echo "::warning::vars.API_BASE_URL is not set - skipping Windows release build"
+      - name: Release approvals gate
+        if: github.event_name != 'pull_request'
+        run: python3 tools/security/check_release_approvals.py
       - name: Build Windows release
         if: github.event_name != 'pull_request' && steps.apiconfig.outputs.present == 'true'
         working-directory: apps/mobile
@@ -168,6 +182,13 @@ jobs:
           Compress-Archive -Path "$dir/*" -DestinationPath "release-artifacts/Solace-windows-release.zip" -Force
           $hash = (Get-FileHash "release-artifacts/Solace-windows-release.zip" -Algorithm SHA256).Hash.ToLower()
           "$hash  Solace-windows-release.zip" | Set-Content "release-artifacts/Solace-windows-release.zip.sha256"
+      - name: Build Inno Setup installer
+        if: github.event_name != 'pull_request' && steps.apiconfig.outputs.present == 'true'
+        run: |
+          choco install innosetup -y --no-progress
+          ./tools/build-windows-installer.ps1
+          mkdir -p apps/mobile/release-artifacts
+          cp apps/mobile/build/windows-local/Solace-Setup-*.exe* apps/mobile/release-artifacts/
       - name: Upload Windows release artifact
         if: github.event_name != 'pull_request' && steps.apiconfig.outputs.present == 'true'
         uses: actions/upload-artifact@v4
@@ -211,6 +232,9 @@ jobs:
       - name: Warn skipping Linux release
         if: github.event_name != 'pull_request' && steps.apiconfig.outputs.present != 'true'
         run: echo "::warning::vars.API_BASE_URL is not set - skipping Linux release build"
+      - name: Release approvals gate
+        if: github.event_name != 'pull_request'
+        run: python3 tools/security/check_release_approvals.py
       - name: Build Linux release
         if: github.event_name != 'pull_request' && steps.apiconfig.outputs.present == 'true'
         working-directory: apps/mobile
@@ -226,6 +250,15 @@ jobs:
           cp linux/packaging/com.solace.solace.desktop build/linux/x64/release/bundle/
           tar -czf release-artifacts/Solace-linux-release.tar.gz -C build/linux/x64/release/bundle .
           (cd release-artifacts && sha256sum Solace-linux-release.tar.gz > Solace-linux-release.tar.gz.sha256 && sha256sum -c Solace-linux-release.tar.gz.sha256)
+      - name: Build Linux DEB package
+        if: github.event_name != 'pull_request' && steps.apiconfig.outputs.present == 'true'
+        run: |
+          python3 tools/installer/make_deb.py apps/mobile/build/linux/x64/release/bundle 1.0.0 apps/mobile/release-artifacts/solace_1.0.0_amd64.deb
+          (cd apps/mobile/release-artifacts && sha256sum solace_1.0.0_amd64.deb > solace_1.0.0_amd64.deb.sha256)
+      - name: Build Linux AppImage (best-effort)
+        if: github.event_name != 'pull_request' && steps.apiconfig.outputs.present == 'true'
+        continue-on-error: true
+        run: bash tools/build-appimage.sh
       - name: Upload Linux release artifact
         if: github.event_name != 'pull_request' && steps.apiconfig.outputs.present == 'true'
         uses: actions/upload-artifact@v4
@@ -236,6 +269,26 @@ jobs:
   api-check:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: Solace
+          POSTGRES_PASSWORD: Solace
+          POSTGRES_DB: Solace
+          SOLACE_APP_PASSWORD: Solace_app
+        options: >-
+          --health-cmd "pg_isready -U Solace -d Solace"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+        ports:
+          - 5432:5432
+      redis:
+        image: redis:7
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+        ports:
+          - 6379:6379
     defaults:
       run:
         working-directory: services/api
@@ -249,8 +302,22 @@ jobs:
       - run: npm ci
       - run: npx prisma generate
       - run: npm run typecheck
-      - name: Unit tests
-        run: npx jest test/unit --runInBand
+      - name: Bootstrap restricted DB role
+        env:
+          PGHOST: localhost
+          PGUSER: Solace
+          PGPASSWORD: Solace
+          POSTGRES_DB: Solace
+          SOLACE_APP_PASSWORD: Solace_app
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+          bash scripts/init-staging-db.sh
+      - name: Apply migrations (owner role)
+        env:
+          MIGRATION_DATABASE_URL: postgresql://Solace:Solace@localhost:5432/Solace
+        run: npx prisma migrate deploy
+      - name: Full test suite (unit + integration + contract)
+        run: npm test
       - name: Dependency audit
         run: npm audit --omit=dev --audit-level=high
 

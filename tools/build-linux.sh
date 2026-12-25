@@ -49,6 +49,10 @@ if [[ "$MODE" == "release" && "$API_BASE_URL" != https://* ]]; then
 fi
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+if [[ "$MODE" == "release" ]]; then
+  echo "== release approvals =="
+  python3 "$ROOT/tools/security/check_release_approvals.py"
+fi
 cd "$ROOT/apps/mobile"
 
 echo "== pub get =="; flutter pub get
