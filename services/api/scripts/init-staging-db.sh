@@ -9,6 +9,11 @@ set -euo pipefail
 : "${SOLACE_APP_PASSWORD:?set SOLACE_APP_PASSWORD}"
 : "${POSTGRES_DB:?set POSTGRES_DB}"
 
+# The postgres entrypoint sources this file without PGUSER set; default to
+# the bootstrap superuser so psql connects as the right role in-container.
+export PGUSER="${PGUSER:-${POSTGRES_USER:-Solace}}"
+export PGDATABASE="${PGDATABASE:-$POSTGRES_DB}"
+
 # \gexec executes the SELECT output as SQL only when the role is missing, so
 # re-running against an existing cluster is a no-op. (psql -v vars are NOT
 # interpolated inside $$...$$ bodies — hence this form.)
