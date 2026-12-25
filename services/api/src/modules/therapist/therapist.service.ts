@@ -58,7 +58,7 @@ export class TherapistService {
       input.licenceNumber,
       aadFor('therapist_profiles', 'licence_ciphertext', user.id),
     );
-    const connectionCode = randomBytes(10)
+    const connectionCode = randomBytes(8)
       .toString('hex')
       .toUpperCase()
       .match(/.{4}/g)!

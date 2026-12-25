@@ -7,7 +7,6 @@ const solaceWindowsInitializationSettings = WindowsInitializationSettings(
   appName: 'Solace',
   appUserModelId: 'com.solace.solace',
   guid: '5145a927-053d-4a4e-bb64-36f1e6ec8674',
-  groupName: 'solace',
 );
 
 /// Android: asks for the runtime notification permission. Windows: registers
