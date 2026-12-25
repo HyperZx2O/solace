@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 import { createSign } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { CONFIG } from '../../config/config';
@@ -39,6 +39,8 @@ export interface SmsSender {
   send(m: SmsMessage): Promise<void>;
 }
 type FetchFn = typeof fetch;
+/** Test seam: HTTP implementation. Nest provides global fetch when unbound. */
+export const FETCH_FN = Symbol('FETCH_FN');
 
 async function postJson(fetchFn: FetchFn, url: string, body: unknown, headers: Record<string, string>, what: string): Promise<void> {
   const res = await fetchFn(url, {
@@ -77,7 +79,7 @@ export class FcmPushSender implements PushSender {
   constructor(
     @Inject(CONFIG) private readonly config: AppConfig,
     @Inject(LOGGER) private readonly logger: Logger,
-    private readonly fetchFn: FetchFn = fetch,
+    @Optional() @Inject(FETCH_FN) private readonly fetchFn: FetchFn = fetch,
   ) {}
 
   private accessToken(sa: ServiceAccount): string {
@@ -131,7 +133,7 @@ export class SendGridEmailSender implements EmailSender {
   constructor(
     @Inject(CONFIG) private readonly config: AppConfig,
     @Inject(LOGGER) private readonly logger: Logger,
-    private readonly fetchFn: FetchFn = fetch,
+    @Optional() @Inject(FETCH_FN) private readonly fetchFn: FetchFn = fetch,
   ) {}
 
   async send(m: EmailMessage): Promise<void> {
@@ -158,7 +160,7 @@ export class WebhookSmsSender implements SmsSender {
   constructor(
     @Inject(CONFIG) private readonly config: AppConfig,
     @Inject(LOGGER) private readonly logger: Logger,
-    private readonly fetchFn: FetchFn = fetch,
+    @Optional() @Inject(FETCH_FN) private readonly fetchFn: FetchFn = fetch,
   ) {}
 
   async send(m: SmsMessage): Promise<void> {
