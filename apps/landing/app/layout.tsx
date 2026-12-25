@@ -67,6 +67,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en" className={`${onest.variable} ${fraunces.variable} ${bengali.variable}`} suppressHydrationWarning>
       <body>
         <script
+          dangerouslySetInnerHTML={{
+            __html: "document.documentElement.classList.add('js')",
+          }}
+        />
+        <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />

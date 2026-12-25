@@ -34,6 +34,7 @@ Future<T?> _sheet<T>(BuildContext context, Widget child) async {
     return await showModalBottomSheet<T>(
       context: context,
       backgroundColor: hero_base,
+      useRootNavigator: true,
       useSafeArea: true,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(

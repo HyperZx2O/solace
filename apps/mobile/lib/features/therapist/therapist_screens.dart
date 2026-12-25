@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -7,6 +9,31 @@ import '../../auth/session.dart';
 import '../../config/build_mode.dart';
 import '../../design/tokens.g.dart';
 import '../../design/widgets/buttons.dart';
+import '../../design/widgets/surfaces.dart';
+
+/// Inline load failure with retry (therapist screens fetch in initState and
+/// previously swallowed errors into empty states).
+class _LoadError extends StatelessWidget {
+  const _LoadError({required this.message, required this.onRetry});
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(gutter),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(message, textAlign: TextAlign.center),
+          const SizedBox(height: 16),
+          OutlinePill(label: 'Try again', onPressed: onRetry),
+        ],
+      ),
+    );
+  }
+}
 
 class TherapistWelcomeScreen extends ConsumerWidget {
   const TherapistWelcomeScreen({super.key});
@@ -591,6 +618,7 @@ class _TherapistPatientListScreenState
   List<Map<String, dynamic>> _patients = <Map<String, dynamic>>[];
   Map<String, int> _alertCounts = <String, int>{};
   bool _loading = true;
+  bool _error = false;
 
   static const _groupOrder = <String>[
     'needsAttention',
@@ -606,6 +634,12 @@ class _TherapistPatientListScreenState
   }
 
   Future<void> _load() async {
+    if (mounted) {
+      setState(() {
+        _loading = true;
+        _error = false;
+      });
+    }
     final session = ref.read(authSessionProvider);
     if (session.isDemo) {
       if (mounted) {
@@ -650,7 +684,12 @@ class _TherapistPatientListScreenState
       }
       if (mounted) setState(() => _patients = patients);
     } catch (_) {
-      if (mounted) setState(() => _patients = <Map<String, dynamic>>[]);
+      if (mounted) {
+        setState(() {
+          _patients = <Map<String, dynamic>>[];
+          _error = true;
+        });
+      }
     }
     try {
       final res = await session.dio.get<dynamic>('/v1/therapist/alerts');
@@ -697,6 +736,13 @@ class _TherapistPatientListScreenState
       body: SafeArea(
         child: _loading
             ? const Center(child: CircularProgressIndicator())
+            : _error
+            ? Center(
+                child: _LoadError(
+                  message: "Couldn't load your patients. Check your connection and try again.",
+                  onRetry: _load,
+                ),
+              )
             : _patients.isEmpty
             ? const Center(child: Text('No patients yet'))
             : ListView(
@@ -770,6 +816,7 @@ class TherapistPatientDetailScreen extends ConsumerStatefulWidget {
 class _TherapistPatientDetailScreenState
     extends ConsumerState<TherapistPatientDetailScreen> {
   Map<String, dynamic>? _detail;
+  bool _detailError = false;
   String? _alertId;
   String? _summaryBody;
   String? _summaryDisclaimer;
@@ -813,7 +860,9 @@ class _TherapistPatientDetailScreenState
               _detail = (data as Map<String, dynamic>).cast<String, dynamic>(),
         );
       }
-    } catch (_) {}
+    } catch (_) {
+      if (mounted) setState(() => _detailError = true);
+    }
     try {
       final res = await session.dio.get<dynamic>('/v1/therapist/alerts');
       final data = (res.data as Map<String, dynamic>)['data'];
@@ -871,6 +920,13 @@ class _TherapistPatientDetailScreenState
                     ),
                     const SizedBox(height: 8),
                     _MoodSparkline(series: detail['moodSeries']),
+                    if (detail['journalSentiment'] != null) ...[
+                      const SizedBox(height: 12),
+                      Text(
+                        'Journal sentiment: ${detail['journalSentiment']}',
+                        style: const TextStyle(color: body_muted),
+                      ),
+                    ],
                     const SizedBox(height: 24),
                     const Text(
                       'Weekly summary',
@@ -879,26 +935,38 @@ class _TherapistPatientDetailScreenState
                     const SizedBox(height: 8),
                     if (_summaryLoading)
                       const LinearProgressIndicator()
-                    else if (_summaryBody != null) ...[
-                      Text(
-                        'AI draft',
-                        style: Theme.of(context).textTheme.labelSmall!,
-                      ),
-                      const SizedBox(height: 4),
-                      Text(_summaryBody!),
-                      if (_summaryDisclaimer != null) ...[
-                        const SizedBox(height: 8),
-                        Text(
-                          _summaryDisclaimer!,
-                          style: Theme.of(context).textTheme.labelSmall!,
+                    else if (_summaryBody != null)
+                      GlassSurface(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text(
+                              'AI draft',
+                              style: Theme.of(context).textTheme.labelSmall!,
+                            ),
+                            const SizedBox(height: 4),
+                            Text(_summaryBody!),
+                            if (_summaryDisclaimer != null) ...[
+                              const SizedBox(height: 8),
+                              Text(
+                                _summaryDisclaimer!,
+                                style: Theme.of(context).textTheme.labelSmall!,
+                              ),
+                            ],
+                          ],
                         ),
-                      ],
-                    ] else
+                      )
+                    else
                       const Text(
                         'No summary available yet.',
                         style: TextStyle(color: body_muted),
                       ),
-                  ] else
+                  ] else if (_detailError)
+                    _LoadError(
+                      message: "Couldn't load this patient. Check your connection and try again.",
+                      onRetry: _load,
+                    )
+                  else
                     const Text('No patient data available.'),
                   if (_alertId != null) ...[
                     const SizedBox(height: 24),
@@ -973,6 +1041,32 @@ class _TherapistAlertScreenState extends ConsumerState<TherapistAlertScreen> {
   final _checked = <String>{};
   Map<String, dynamic>? _alert;
   bool _resolved = false;
+  bool _loadError = false;
+  bool _acknowledged = false;
+  DateTime? _undoDeadline;
+  Timer? _undoTimer;
+
+  @override
+  void dispose() {
+    _undoTimer?.cancel();
+    super.dispose();
+  }
+
+  void _startUndoClock(DateTime deadline) {
+    _undoDeadline = deadline;
+    _undoTimer?.cancel();
+    _undoTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      setState(() {});
+      if (DateTime.now().isAfter(deadline)) _undoTimer?.cancel();
+    });
+  }
+
+  bool get _undoActive =>
+      _acknowledged &&
+      !_resolved &&
+      _undoDeadline != null &&
+      DateTime.now().isBefore(_undoDeadline!);
 
   static const _steps = <(String, String)>[
     ('patientContacted', 'I spoke with the patient'),
@@ -1016,7 +1110,64 @@ class _TherapistAlertScreenState extends ConsumerState<TherapistAlertScreen> {
           }
           _resolved =
               _alert!['state'] == 'resolved' || _alert!['state'] == 'closed';
+          _acknowledged = _alert!['state'] == 'acknowledged';
+          final dl = _alert!['undoDeadline'] as String?;
+          if (_acknowledged && dl != null) {
+            final parsed = DateTime.tryParse(dl);
+            if (parsed != null) _startUndoClock(parsed);
+          }
         });
+      }
+    } catch (_) {
+      if (mounted) setState(() => _loadError = true);
+    }
+  }
+
+  Future<void> _acknowledge() async {
+    if (ref.read(authSessionProvider).isDemo) {
+      setState(() => _acknowledged = true);
+      _startUndoClock(DateTime.now().add(const Duration(seconds: 60)));
+      return;
+    }
+    try {
+      final res = await ref
+          .read(authSessionProvider)
+          .dio
+          .post<dynamic>('/v1/therapist/alerts/${widget.id}/review');
+      final data = (res.data as Map<String, dynamic>?)?['data'];
+      final dl = data is Map<String, dynamic>
+          ? data['undoDeadline'] as String?
+          : null;
+      final deadline =
+          DateTime.tryParse(dl ?? '') ??
+          DateTime.now().add(const Duration(seconds: 60));
+      if (mounted) {
+        setState(() {
+          _acknowledged = true;
+          _alert = {...?_alert, 'state': 'acknowledged'};
+        });
+        _startUndoClock(deadline);
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _undo() async {
+    if (ref.read(authSessionProvider).isDemo) {
+      setState(() => _acknowledged = false);
+      _undoTimer?.cancel();
+      return;
+    }
+    try {
+      await ref
+          .read(authSessionProvider)
+          .dio
+          .post<dynamic>('/v1/therapist/alerts/${widget.id}/review/undo');
+      if (mounted) {
+        setState(() {
+          _acknowledged = false;
+          _alert = {...?_alert, 'state': 'delivered'};
+        });
+        _undoTimer?.cancel();
       }
     } catch (_) {}
   }
@@ -1082,11 +1233,6 @@ class _TherapistAlertScreenState extends ConsumerState<TherapistAlertScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                _tierLabel,
-                style: Theme.of(context).textTheme.headlineSmall,
-              ),
-              const SizedBox(height: 4),
-              Text(
                 'Open for $_elapsedLabel · $_stateLabel',
                 style: const TextStyle(color: body_muted),
               ),
@@ -1110,6 +1256,29 @@ class _TherapistAlertScreenState extends ConsumerState<TherapistAlertScreen> {
                         }),
                   title: Text(label),
                 ),
+              if (_loadError && _alert == null) ...[
+                const SizedBox(height: 16),
+                _LoadError(
+                  message: "Couldn't load this alert. Check your connection and try again.",
+                  onRetry: _load,
+                ),
+              ],
+              if (!_resolved && !_acknowledged) ...[
+                const SizedBox(height: 16),
+                OutlinePill(
+                  label: 'Acknowledge alert',
+                  onPressed: _acknowledge,
+                ),
+              ],
+              if (_undoActive) ...[
+                const SizedBox(height: 12),
+                OutlinePill(
+                  label:
+                      'Undo acknowledgement '
+                      '(${_undoDeadline!.difference(DateTime.now()).inSeconds}s)',
+                  onPressed: _undo,
+                ),
+              ],
               const Spacer(),
               PrimaryPill(
                 label: _resolved ? 'Resolved' : 'Resolve',
@@ -1127,42 +1296,162 @@ class _TherapistAlertScreenState extends ConsumerState<TherapistAlertScreen> {
   }
 }
 
-class TherapistSettingsScreen extends StatelessWidget {
+class TherapistSettingsScreen extends ConsumerStatefulWidget {
   const TherapistSettingsScreen({super.key});
+
+  @override
+  ConsumerState<TherapistSettingsScreen> createState() =>
+      _TherapistSettingsScreenState();
+}
+
+class _TherapistSettingsScreenState
+    extends ConsumerState<TherapistSettingsScreen> {
+  Map<String, dynamic>? _profile;
+  bool _error = false;
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    if (mounted) {
+      setState(() {
+        _loading = true;
+        _error = false;
+      });
+    }
+    final session = ref.read(authSessionProvider);
+    if (session.isDemo) {
+      if (mounted) {
+        setState(() {
+          _profile = <String, dynamic>{
+            'verificationStatus': 'verified',
+            'connectionCode': 'DE00-C0DE-0000-0001',
+          };
+          _loading = false;
+        });
+      }
+      return;
+    }
+    try {
+      final res = await session.dio.get<dynamic>('/v1/therapist/profile');
+      final data = (res.data as Map<String, dynamic>)['data'];
+      if (mounted) {
+        setState(() {
+          _profile = (data as Map<String, dynamic>).cast<String, dynamic>();
+          _loading = false;
+        });
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _error = true;
+          _loading = false;
+        });
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: hero_base,
       appBar: AppBar(title: const Text('Therapist settings')),
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(gutter),
-          children: const [
-            ListTile(
-              title: Text('Crisis notifications'),
-              subtitle: Text('Always on (locked)'),
-              trailing: Icon(Icons.lock),
-            ),
-            ListTile(title: Text('MFA'), subtitle: Text('Strongly encouraged')),
-          ],
-        ),
+        child: _loading
+            ? const Center(child: CircularProgressIndicator())
+            : _error
+            ? Center(
+                child: _LoadError(
+                  message: "Couldn't load your profile. Check your connection and try again.",
+                  onRetry: _load,
+                ),
+              )
+            : ListView(
+                padding: const EdgeInsets.all(gutter),
+                children: [
+                  const ListTile(
+                    title: Text('Crisis notifications'),
+                    subtitle: Text('Always on (locked)'),
+                    trailing: Icon(Icons.lock),
+                  ),
+                  ListTile(
+                    title: const Text('Verification'),
+                    subtitle: Text(
+                      (_profile?['verificationStatus'] as String?) ?? '—',
+                    ),
+                  ),
+                  ListTile(
+                    title: const Text('Connection code'),
+                    subtitle: Text(
+                      (_profile?['connectionCode'] as String?) ?? 'Unavailable',
+                    ),
+                  ),
+                  const ListTile(
+                    title: Text('MFA'),
+                    subtitle: Text('Strongly encouraged'),
+                  ),
+                ],
+              ),
       ),
     );
   }
 }
 
-class ReauthScreen extends StatelessWidget {
+class ReauthScreen extends ConsumerStatefulWidget {
   const ReauthScreen({super.key});
+
+  @override
+  ConsumerState<ReauthScreen> createState() => _ReauthScreenState();
+}
+
+class _ReauthScreenState extends ConsumerState<ReauthScreen> {
+  final _password = TextEditingController();
+  String? _error;
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _password.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    final session = ref.read(authSessionProvider);
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    bool ok;
+    if (session.isDemo) {
+      ok = _password.text.isNotEmpty;
+    } else if (session.email == null) {
+      ok = false;
+    } else {
+      ok = await session.login(session.email!, _password.text);
+    }
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _error = ok ? null : 'Incorrect password. Try again.';
+    });
+    if (ok) context.pop();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: hero_base,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(gutter),
-          child: DesktopMeasure(
-            maxWidth: 480,
+        child: DesktopMeasure(
+          maxWidth: 480,
+          child: Padding(
+            padding: const EdgeInsets.all(gutter),
             child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
@@ -1170,12 +1459,21 @@ class ReauthScreen extends StatelessWidget {
                   style: Theme.of(context).textTheme.headlineSmall,
                 ),
                 const SizedBox(height: 16),
-                const TextField(
+                TextField(
+                  controller: _password,
                   obscureText: true,
-                  decoration: InputDecoration(labelText: 'Password'),
+                  decoration: const InputDecoration(labelText: 'Password'),
+                  onSubmitted: (_) => _submit(),
                 ),
+                if (_error != null) ...[
+                  const SizedBox(height: 8),
+                  Text(_error!, style: const TextStyle(color: bot_clay)),
+                ],
                 const SizedBox(height: 16),
-                PrimaryPill(label: 'Continue', onPressed: () {}),
+                PrimaryPill(
+                  label: _busy ? 'Checking…' : 'Continue',
+                  onPressed: _busy ? null : _submit,
+                ),
               ],
             ),
           ),

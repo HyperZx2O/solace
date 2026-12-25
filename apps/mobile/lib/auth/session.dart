@@ -34,6 +34,7 @@ class AuthSession extends ChangeNotifier {
 
   AppRole role = AppRole.unknown;
   String? userId;
+  String? email;
   bool expired = false;
   bool isDemo = false;
 
@@ -51,6 +52,7 @@ class AuthSession extends ChangeNotifier {
     isDemo = false;
     expired = false;
     userId = null;
+    email = null;
     role = AppRole.unknown;
     notifyListeners();
   }
@@ -66,6 +68,7 @@ class AuthSession extends ChangeNotifier {
       'password': password,
     });
     if (tokens != null) {
+      this.email = email.trim().toLowerCase();
       await tokenStore.writeTokens(
         accessToken: tokens.$1,
         refreshToken: tokens.$2,
@@ -105,6 +108,7 @@ class AuthSession extends ChangeNotifier {
       'role': role,
     });
     if (tokens != null) {
+      this.email = email.trim().toLowerCase();
       await tokenStore.writeTokens(
         accessToken: tokens.$1,
         refreshToken: tokens.$2,
@@ -195,6 +199,7 @@ class AuthSession extends ChangeNotifier {
     await database?.deleteFile();
     role = AppRole.unknown;
     userId = null;
+    email = null;
     expired = false;
     isDemo = false;
     notifyListeners();

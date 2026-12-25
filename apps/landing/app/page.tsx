@@ -254,7 +254,7 @@ export default function LandingPage() {
           </div>
 
           <footer className={`fs-footer fs-reveal ${ready ? "in" : ""}`} style={{ transitionDelay: "1500ms" }}>
-            © 2026 Solace — engineered for deep work.
+            © 2026 Solace, engineered for deep work.
           </footer>
         </section>
 
