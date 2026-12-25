@@ -70,16 +70,28 @@ Emulator for device checks: AVD `Solace_api36`.
 
 ## Windows build
 
-Requires a Windows host with Visual Studio 2022 C++ build tools and OpenSSL
-(SQLCipher Windows build prerequisite, e.g. `choco install openssl`).
+Requires a Windows host with Visual Studio 2022 C++ build tools, including the
+C++ ATL component (`Microsoft.VisualStudio.Component.VC.ATL`, needed by
+`flutter_local_notifications_windows`), and OpenSSL (SQLCipher Windows build
+prerequisite, e.g. `choco install openssl` or `winget install
+ShiningLight.OpenSSL.Dev`).
 Everything stays local; the all-in-one local script is
 `tools/build-windows.ps1 -ApiBaseUrl https://...` (builds, zips, checksums
-into `apps/mobile/build/windows-local/`). Manual equivalent:
+into `apps/mobile/build/windows-local/`). Flutter is found on PATH, via
+`FLUTTER_ROOT`, or in common install folders. `-Debug` without `-ApiBaseUrl`
+builds offline demo mode (`APP_ENV=dev`, `DEMO_MODE=true`) so the exe starts.
+Release still requires an `https://` URL. CI signs and verifies the Windows
+exe with `signtool` (PFX from `WINDOWS_CERTIFICATE_BASE64` +
+`WINDOWS_CERTIFICATE_PASSWORD` secrets, SHA-256 timestamped). Release fails
+without those secrets. Manual equivalent:
 
 ```powershell
 cd apps/mobile
 $env:OPENSSL_ROOT_DIR = "C:\Program Files\OpenSSL-Win64"
-flutter build windows --debug
+flutter build windows --debug `
+  --dart-define=API_BASE_URL=https://example.invalid `
+  --dart-define=APP_ENV=dev `
+  --dart-define=DEMO_MODE=true
 flutter build windows --release `
   --dart-define=API_BASE_URL=https://api.example.org `
   --dart-define=APP_ENV=prod `
