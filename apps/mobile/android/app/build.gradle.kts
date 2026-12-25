@@ -14,7 +14,7 @@ if (keystorePropertiesFile.exists()) {
 
 android {
     namespace = "com.solace.solace"
-    compileSdk = 36
+    compileSdk = 37  // flutter_local_notifications AAR requires API 37; targetSdk stays 36
     ndkVersion = "28.2.13676358"
 
     compileOptions {

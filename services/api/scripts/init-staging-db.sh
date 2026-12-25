@@ -1,21 +1,20 @@
 #!/usr/bin/env bash
-# Staging bootstrap, run once by the postgres container (docker-entrypoint-initdb.d).
-# Mirrors init-dev-db.sql: creates the restricted runtime role Solace_app so the
-# append-only grants are enforceable at the database level. Password comes from
-# SOLACE_APP_PASSWORD (compose env), never a committed literal.
+# Staging bootstrap, run once by the postgres container (docker-entrypoint-initdb.d)
+# or manually against a fresh cluster. Creates the restricted runtime role
+# Solace_app so append-only grants are enforceable at the database level.
+# Password comes from SOLACE_APP_PASSWORD (compose env), never a literal.
+# Connection settings come from the standard PG* env vars.
 set -euo pipefail
 
 : "${SOLACE_APP_PASSWORD:?set SOLACE_APP_PASSWORD}"
 : "${POSTGRES_DB:?set POSTGRES_DB}"
 
-psql -v ON_ERROR_STOP=1 -v app_pw="$SOLACE_APP_PASSWORD" <<SQL
-DO \$\$
-BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'Solace_app') THEN
-    EXECUTE format('CREATE ROLE "Solace_app" LOGIN PASSWORD %L NOSUPERUSER NOCREATEDB NOCREATEROLE', :'app_pw');
-  END IF;
-END
-\$\$;
+# \gexec executes the SELECT output as SQL only when the role is missing, so
+# re-running against an existing cluster is a no-op. (psql -v vars are NOT
+# interpolated inside $$...$$ bodies — hence this form.)
+psql -v ON_ERROR_STOP=1 -v app_pw="$SOLACE_APP_PASSWORD" <<'SQL'
+SELECT format('CREATE ROLE "Solace_app" LOGIN PASSWORD %L NOSUPERUSER NOCREATEDB NOCREATEROLE', :'app_pw')
+WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'Solace_app') \gexec
 SQL
 
 psql -v ON_ERROR_STOP=1 -d "$POSTGRES_DB" <<SQL

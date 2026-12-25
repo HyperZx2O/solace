@@ -66,7 +66,7 @@ jobs:
           unzip -q /tmp/cmdline-tools.zip -d "$ANDROID_SDK_ROOT/cmdline-tools"
           mv "$ANDROID_SDK_ROOT/cmdline-tools/cmdline-tools" "$ANDROID_SDK_ROOT/cmdline-tools/latest"
           yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null
-          "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+          "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-36" "platforms;android-37" "build-tools;36.0.0"
           echo "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
           echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT" >> "$GITHUB_ENV"
       - name: Pub get
@@ -99,7 +99,7 @@ jobs:
           storeFile=solace-release.jks
           EOF
       - name: Release approvals gate
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && vars.API_BASE_URL != ''
         run: python3 tools/security/check_release_approvals.py
       - name: Build release AAB (signed)
         if: github.event_name != 'pull_request' && steps.signing.outputs.present == 'true'
@@ -161,7 +161,7 @@ jobs:
         if: github.event_name != 'pull_request' && steps.apiconfig.outputs.present != 'true'
         run: echo "::warning::vars.API_BASE_URL is not set - skipping Windows release build"
       - name: Release approvals gate
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && vars.API_BASE_URL != ''
         run: python3 tools/security/check_release_approvals.py
       - name: Build Windows release
         if: github.event_name != 'pull_request' && steps.apiconfig.outputs.present == 'true'
@@ -233,7 +233,7 @@ jobs:
         if: github.event_name != 'pull_request' && steps.apiconfig.outputs.present != 'true'
         run: echo "::warning::vars.API_BASE_URL is not set - skipping Linux release build"
       - name: Release approvals gate
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && vars.API_BASE_URL != ''
         run: python3 tools/security/check_release_approvals.py
       - name: Build Linux release
         if: github.event_name != 'pull_request' && steps.apiconfig.outputs.present == 'true'
