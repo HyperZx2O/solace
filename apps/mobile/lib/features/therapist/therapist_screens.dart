@@ -589,7 +589,15 @@ class TherapistPatientListScreen extends ConsumerStatefulWidget {
 class _TherapistPatientListScreenState
     extends ConsumerState<TherapistPatientListScreen> {
   List<Map<String, dynamic>> _patients = <Map<String, dynamic>>[];
+  Map<String, int> _alertCounts = <String, int>{};
   bool _loading = true;
+
+  static const _groupOrder = <String>[
+    'needsAttention',
+    'checkInWhenYouCan',
+    'progressingWell',
+    'noRecentActivity',
+  ];
 
   @override
   void initState() {
@@ -606,10 +614,12 @@ class _TherapistPatientListScreenState
             <String, dynamic>{
               'displayName': 'Demo patient',
               'patientId': 'demo-patient',
+              'groupKey': 'needsAttention',
               'group': 'Needs Attention',
               'lastCheckInAt': 'Today',
             },
           ];
+          _alertCounts = <String, int>{'demo-patient': 1};
           _loading = false;
         });
       }
@@ -632,7 +642,8 @@ class _TherapistPatientListScreenState
           for (final item in group.whereType<Map<String, dynamic>>()) {
             patients.add(<String, dynamic>{
               ...item,
-              'group': groupLabels[item['group'] as String?] ?? entry.value,
+              'groupKey': entry.key,
+              'group': entry.value,
             });
           }
         }
@@ -640,6 +651,21 @@ class _TherapistPatientListScreenState
       if (mounted) setState(() => _patients = patients);
     } catch (_) {
       if (mounted) setState(() => _patients = <Map<String, dynamic>>[]);
+    }
+    try {
+      final res = await session.dio.get<dynamic>('/v1/therapist/alerts');
+      final data = (res.data as Map<String, dynamic>)['data'];
+      final counts = <String, int>{};
+      if (data is List<dynamic>) {
+        for (final a in data.whereType<Map<String, dynamic>>()) {
+          final state = a['state'] as String?;
+          if (state == 'resolved' || state == 'closed') continue;
+          final pid = (a['userId'] ?? a['patientId']) as String?;
+          if (pid != null) counts[pid] = (counts[pid] ?? 0) + 1;
+        }
+      }
+      if (mounted) setState(() => _alertCounts = counts);
+    } catch (_) {
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -675,22 +701,56 @@ class _TherapistPatientListScreenState
             ? const Center(child: Text('No patients yet'))
             : ListView(
                 children: [
-                  for (final patient in _patients)
-                    ListTile(
-                      title: Text(
-                        patient['displayName'] as String? ?? 'Patient',
+                  for (final groupKey in _groupOrder)
+                    if (_patients.any((p) => p['groupKey'] == groupKey)) ...[
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 20, 16, 4),
+                        child: Text(
+                          _patients.firstWhere(
+                                (p) => p['groupKey'] == groupKey,
+                              )['group']
+                              as String,
+                          style: const TextStyle(
+                            color: body_muted,
+                            fontSize: 13,
+                          ),
+                        ),
                       ),
-                      subtitle: Text(
-                        '${patient['group'] ?? 'Patient'}\n${patient['lastCheckInAt'] ?? 'No recent activity'}',
-                      ),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () {
-                        final patientId =
-                            patient['patientId'] as String? ??
-                            patient['id'] as String;
-                        context.push('/t/patients/$patientId');
-                      },
-                    ),
+                      for (final patient in _patients.where(
+                        (p) => p['groupKey'] == groupKey,
+                      ))
+                        ListTile(
+                          title: Text(
+                            patient['displayName'] as String? ?? 'Patient',
+                          ),
+                          subtitle: Text(
+                            '${patient['lastCheckInAt'] ?? 'No recent activity'}',
+                          ),
+                          trailing: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if ((_alertCounts[patient['patientId'] ??
+                                          patient['id']] ??
+                                      0) >
+                                  0)
+                                Badge(
+                                  backgroundColor: bot_clay,
+                                  label: Text(
+                                    '${_alertCounts[patient['patientId'] ?? patient['id']]}',
+                                    style: const TextStyle(color: on_media),
+                                  ),
+                                ),
+                              const Icon(Icons.chevron_right),
+                            ],
+                          ),
+                          onTap: () {
+                            final patientId =
+                                patient['patientId'] as String? ??
+                                patient['id'] as String;
+                            context.push('/t/patients/$patientId');
+                          },
+                        ),
+                    ],
                 ],
               ),
       ),
@@ -809,6 +869,8 @@ class _TherapistPatientDetailScreenState
                     Text(
                       'Mood check-ins: ${((detail['moodSeries'] as List<dynamic>?) ?? <dynamic>[]).length}',
                     ),
+                    const SizedBox(height: 8),
+                    _MoodSparkline(series: detail['moodSeries']),
                     const SizedBox(height: 24),
                     const Text(
                       'Weekly summary',
@@ -848,6 +910,51 @@ class _TherapistPatientDetailScreenState
                   ],
                 ],
               ),
+      ),
+    );
+  }
+}
+
+/// Last-14 check-ins sparkline. Real API items are `{date, mood}` maps;
+/// demo data is raw numbers. Mood scale is 1–5.
+class _MoodSparkline extends StatelessWidget {
+  const _MoodSparkline({required this.series});
+
+  final Object? series;
+
+  @override
+  Widget build(BuildContext context) {
+    final values = ((series as List<dynamic>?) ?? <dynamic>[])
+        .map(
+          (e) => e is num
+              ? e.toDouble()
+              : e is Map
+              ? ((e['mood'] ?? e['value']) as num?)?.toDouble()
+              : null,
+        )
+        .whereType<double>()
+        .toList();
+    if (values.isEmpty) return const SizedBox.shrink();
+    final recent = values.length > 14
+        ? values.sublist(values.length - 14)
+        : values;
+    return SizedBox(
+      height: 56,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          for (final v in recent)
+            Expanded(
+              child: Container(
+                height: 56 * (v / 5).clamp(0.12, 1.0),
+                margin: const EdgeInsets.symmetric(horizontal: 2),
+                decoration: BoxDecoration(
+                  color: bot_sage,
+                  borderRadius: BorderRadius.circular(3),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -937,21 +1044,50 @@ class _TherapistAlertScreenState extends ConsumerState<TherapistAlertScreen> {
     } catch (_) {}
   }
 
+  String get _tierLabel => switch (_alert?['tier'] as String?) {
+    'tier3' || 'urgent' => 'Urgent alert',
+    'tier2' => 'Needs attention',
+    'tier1' => 'Check-in alert',
+    final t? => t,
+    null => 'Alert',
+  };
+
+  String get _stateLabel => switch (_alert?['state'] as String?) {
+    'detected' || 'dispatched' => 'Sent to you',
+    'delivered' => 'Delivered',
+    'acknowledged' => 'Acknowledged',
+    'patient_contacted' => 'Patient contacted',
+    'resolved' => 'Resolved',
+    'closed' => 'Closed',
+    final s? => s,
+    null => 'Loading…',
+  };
+
+  String get _elapsedLabel {
+    final secs = (_alert?['elapsedSeconds'] as num?)?.toInt() ?? 0;
+    final m = secs ~/ 60;
+    final s = secs % 60;
+    return m > 0 ? '$m:${s.toString().padLeft(2, '0')}' : '${s}s';
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: hero_base,
-      appBar: AppBar(title: Text('Alert ${widget.id}')),
+      appBar: AppBar(title: Text(_tierLabel)),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(gutter),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Elapsed seconds: ${_alert?['elapsedSeconds'] ?? 0}'),
+              Text(
+                _tierLabel,
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
               const SizedBox(height: 4),
               Text(
-                'State: ${_alert?['state'] ?? 'loading'}\nTier: ${_alert?['tier'] ?? 'unknown'}',
+                'Open for $_elapsedLabel · $_stateLabel',
                 style: const TextStyle(color: body_muted),
               ),
               const SizedBox(height: 12),
