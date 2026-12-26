@@ -1,105 +1,98 @@
-# Solace — Judges' presentation script (~4 minutes)
+# Solace — presentation script (~4 min, word-for-word)
 
-Demo build: Linux demo bundle (or Android demo APK). Everything below runs
-offline in demo mode — no network, no login needed. Start with the app already
-open on patient Home.
+Format: single presenter, live demo on this device (demo build running).
+`[tap …]` = do this while speaking the line. Total spoken ≈ 520 words.
 
----
-
-## 0:00 — Hook (30s)
-
-> "Your therapist works with you once a week. We work with you every day.
-> Solace is a trauma-recovery companion for the days *between* therapy
-> sessions — daily check-ins, one manageable task, a private journal, and
-> crisis help that's always one tap away. And it does all of that offline."
-
-## 0:30 — Crisis + grounding, the safety floor (45s)
-
-Tap **Get help now** on Home.
-
-> "First, the safety floor. These are real, verified Bangladesh crisis
-> numbers — Kaan Pete Roi and 999 — available offline, no login, in under a
-> second. Tap once and you're dialing. Grounding tools live right here:
-> 5-4-3-2-1 senses, box breathing — fully offline content."
-
-(Tap a grounding chip, let it run 5 seconds, back out.)
-
-## 1:15 — The daily loop (60s)
-
-Home → **Start check-in** sheet → pick a mood word → describe in one line.
-
-> "Check-in takes ten seconds. No scores, no streaks, no guilt metrics —
-> language matters in trauma recovery, so patients never see numbers."
-
-Complete today's **task** → **Did this help?** → answer either way.
-
-> "One task a day, sized to what a person can actually do. The system —
-> not the app — decides what's assigned; the phone never makes clinical
-> decisions."
-
-Journal → write one line → Save.
-
-> "Journal entries are encrypted on-device and sync when a connection
-> returns. Safety plan stays available offline too."
-
-## 2:15 — Therapist view (60s)
-
-Bottom nav → **Settings** → **Therapist demo** switch ON.
-
-> "Same app, therapist role — one binary, role decided by the server.
-> Patients are grouped server-side: needs attention, check in when you can,
-> progressing well, no recent activity. The badge is an open alert."
-
-Tap demo patient → show mood sparkline + weekly summary.
-
-> "The summary is an AI draft — it says so, right on screen. Clinical
-> judgment stays with the therapist."
-
-**Open alert** → **Acknowledge alert** → tick the 3 checklist items → **Resolve**.
-
-> "Crisis detection is deterministic rules first — Tier-3 language triggers
-> regardless of whether any AI provider is up. AI only *adds* signals and
-> drafts. Escalation timers run on the server at 0, 30 minutes, 2 and
-> 6 hours, and survive restarts because Postgres holds the state."
-
-## 3:15 — Architecture + privacy (45s)
-
-> "Three things we engineered deliberately. One: the server owns every
-> safety decision — alert state, restrictions, task selection — the client
-> is untrusted and only displays. Two: privacy is structural, not promised —
-> SQLCipher on device, AES-GCM field encryption on the server, append-only
-> consent and audit tables the API's own database role cannot rewrite, and
-> no analytics or trackers anywhere. Three: offline-first by design,
-> because our users include people with terrible connectivity on their
-> worst days."
-
-## 4:00 — Close + roadmap (30s)
-
-> "One Flutter codebase runs Android, Windows and Linux from the shared
-> Dart layer — 169 app tests and 215 backend tests green in CI tonight.
-> Before public launch, the scheduled gates are clinical review of the
-> screening instruments, legal review, and cloud deployment — engineering
-> is done; validation is the remaining step, which is exactly the order a
-> health product should do it in. Solace: support between sessions, safety
-> underneath everything. Thank you — happy to take questions."
+Setup before judges arrive: app open on patient Home, demo mode.
 
 ---
 
-## Fallbacks
+## 0:00 — The story (45s)
 
-- **App freezes / device dies:** play the screen recording; narrate from step 0:30.
-- **Judge asks to try themselves:** hand over the device in demo mode; point at Get help now first.
-- **Network questions:** nothing in this demo needs network — say so once, early.
+> "Let me tell you about Thursday night.
+>
+> Imagine someone in trauma recovery. Her therapist is wonderful — on
+> Tuesdays. Tuesday, she talks. Wednesday, she tries. Thursday, 2 a.m.,
+> everything she practiced feels very far away. Her next session is five
+> days away. She doesn't know a crisis line by heart, she has no network
+> worth mentioning, and she's ashamed to wake anyone up.
+>
+> That gap — between Tuesday and next Tuesday — is where recovery is won
+> or lost. And until now, almost nothing digital was designed for it."
 
-## Q&A cheat sheet (one line each)
+## 0:45 — Introduction (20s)
 
-- *Why not just an LLM chatbot?* Deterministic Tier-3 rules run first and independently; AI is advisory-only (classification, draft summaries), never the safety decision.
-- *Is this medical advice?* No — companion between sessions, disclaimers in onboarding, no scores/labels shown to patients.
-- *Clinical validity?* Instruments are plain-language paraphrases pending named clinical reviewer sign-off; conservative routing defaults (Stage 1 for everyone, restrictive only on positive item-9 + no therapist) enforced until then. Stated openly in the repo.
-- *Privacy?* On-device SQLCipher, server AES-GCM, append-only DB grants, therapist sees data only via active patient-confirmed connection, no analytics.
-- *Offline?* Crisis, grounding, safety plan, journal drafts, check-in queue all work offline; sync drains on reconnect with client-id dedupe.
-- *Who hosts it?* Backend is a containerised NestJS monolith (Postgres + Redis); deployment is the next ops step — the demo runs the identical stack locally.
-- *Therapist gets alert how?* Server escalation queue → push/email/SMS dispatch (FCM/SendGrid/SMS adapters built, provider keys are the deployment step).
-- *Why Flutter?* One codebase, three platforms, native shells; demo runs identically on Android/Windows/Linux.
-- *Business model?* Not yet — hackathon MVP; therapist-invite model means supply-side onboarding is patient-driven.
-- *What's genuinely finished vs planned?* Finished: app, API, landing, CI, packaging. Planned: clinical/legal gates, cloud deployment, mobile push client wiring.
+> "Solace is built for exactly that gap: a companion for the days between
+> therapy sessions. Let me walk through one evening with it."
+
+## 1:05 — The evening routine (75s)
+
+`[tap Start check-in, pick a mood word]`
+
+> "Evening check-in. Ten seconds. Notice what's *not* here — no score, no
+> streak, no red badge telling her she failed. Language matters when
+> someone is already blaming themselves."
+
+`[complete today's task → Did this help? → answer]`
+
+> "One task a day, sized to a bad day, not a good one. And notice the
+> buttons are equal — yes it helped, no it didn't. We don't nudge answers
+> in a trauma app."
+
+`[open Journal, type one line, Save]`
+
+> "The journal saves encrypted on this device and syncs when a connection
+> returns — because Thursday-night connectivity can't be assumed."
+
+## 2:20 — The hard night (45s)
+
+`[tap Get help now]`
+
+> "But some nights are worse. One tap — no login, no network — and she's
+> looking at real, verified crisis numbers: Kaan Pete Roi, and 999. These
+> work in airplane mode, because we designed for the worst moment, not
+> the demo moment."
+
+`[tap 5-4-3-2-1 grounding chip, let it run 5s, back]`
+
+> "Grounding techniques live right there too — same offline content."
+
+## 3:05 — Her therapist's side (50s)
+
+`[bottom nav → Settings → Therapist demo switch ON]`
+
+> "Now flip to Thursday morning — her therapist opens the same app.
+> Patients are grouped by the server: needs attention, check in when you
+> can, progressing well, no recent activity. See the badge? That's an open
+> alert from last night."
+
+`[tap demo patient → mood sparkline → Open alert]`
+
+> "The weekly summary is labeled an AI draft, on screen, because it is
+> one. And when crisis language is detected, deterministic rules fire
+> *before* any AI is consulted — the alert exists even if every AI
+> provider is down. Acknowledge, three checklist items, resolve —
+> thirty seconds of a therapist's morning that otherwise would have
+> waited until Tuesday."
+
+## 3:55 — Close (35s)
+
+> "One codebase runs Solace on Android, Windows and Linux. The server —
+> never the phone — makes every safety decision, and consent records are
+> append-only by database design, not by promise. 169 app tests and 215
+> backend tests pass in CI. Before public launch come the gates every
+> health product owes its users: clinical review of our screening
+> questions, legal review, and cloud deployment.
+>
+> Tuesday's therapist is still irreplaceable. Solace just makes sure
+> Thursday doesn't have to be survived alone. Thank you."
+
+---
+
+## Appendix — Q&A one-liners (not part of the 4 minutes)
+
+- *Why not just an LLM chatbot?* Deterministic Tier-3 rules run first, independently of AI; AI only adds signals and drafts, never decides safety.
+- *Clinical validity?* Instruments are paraphrases pending named clinical-reviewer sign-off; conservative defaults enforced meanwhile. Open in the repo.
+- *Privacy?* SQLCipher on device, AES-GCM on server, append-only consent/audit DB grants, therapist sees data only via patient-confirmed connection, zero analytics.
+- *Offline?* Crisis, grounding, safety plan, journal drafts, check-in queue — all offline-first by design spec.
+- *Finished vs planned?* Finished: app (3 platforms), API, landing, packaging, CI. Planned: clinical/legal gates, cloud hosting, mobile push wiring.
