@@ -31,12 +31,25 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
   final _password = TextEditingController();
   bool _adult = false;
   bool _busy = false;
+  bool _loginMode = false;
   String? _error;
 
   @override
   void initState() {
     super.initState();
     ref.read(onboardingProvider.notifier).restore();
+    // Already signed up via the standalone auth screen (/signup): this
+    // wizard step would only duplicate account creation, so skip it.
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      if (ref.read(authSessionProvider).userId != null) {
+        await ref
+            .read(onboardingProvider.notifier)
+            .update(ref.read(onboardingProvider).copyWith(step: 2));
+        if (!mounted) return;
+        context.push('/onboarding/disclaimer');
+      }
+    });
   }
 
   @override
@@ -50,6 +63,42 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
     final l10n = AppLocalizations.of(context);
     final emailOk = validEmail(_email.text);
     final passwordOk = validPassword(_password.text);
+    if (_loginMode) {
+      // Returning user on the same page: no 18+ gate, no complexity rules.
+      if (!emailOk || _password.text.isEmpty) {
+        setState(() {});
+        return;
+      }
+      if (!ref.read(isOnlineProvider)) {
+        setState(() => _error = l10n.commonOfflineNotice);
+        return;
+      }
+      setState(() {
+        _busy = true;
+        _error = null;
+      });
+      try {
+        final ok = await ref
+            .read(authSessionProvider)
+            .login(_email.text.trim(), _password.text);
+        if (!mounted) return;
+        if (!ok) {
+          setState(
+            () => _error = 'Could not log in. Check your email and password.',
+          );
+          return;
+        }
+        context.go('/home');
+      } catch (_) {
+        if (!mounted) return;
+        setState(
+          () => _error = 'Could not log in. Check your email and password.',
+        );
+      } finally {
+        if (mounted) setState(() => _busy = false);
+      }
+      return;
+    }
     if (!_adult) {
       // Hard stop. No account and no consent record are created.
       await ref
@@ -115,7 +164,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
         ? null
         : l10n.accountEmailError;
     final passwordError =
-        _password.text.isEmpty || validPassword(_password.text)
+        _loginMode || _password.text.isEmpty || validPassword(_password.text)
         ? null
         : l10n.accountPasswordError;
 
@@ -148,20 +197,21 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
             ),
           ),
           const SizedBox(height: 12),
-          Semantics(
-            checked: _adult,
-            child: CheckboxListTile(
-              value: _adult,
-              onChanged: (value) => setState(() => _adult = value ?? false),
-              title: Text(l10n.accountAgeConfirm),
-              subtitle: _adult
-                  ? null
-                  : Text(
-                      l10n.accountAgeError,
-                      style: const TextStyle(color: bot_clay),
-                    ),
+          if (!_loginMode)
+            Semantics(
+              checked: _adult,
+              child: CheckboxListTile(
+                value: _adult,
+                onChanged: (value) => setState(() => _adult = value ?? false),
+                title: Text(l10n.accountAgeConfirm),
+                subtitle: _adult
+                    ? null
+                    : Text(
+                        l10n.accountAgeError,
+                        style: const TextStyle(color: bot_clay),
+                      ),
+              ),
             ),
-          ),
           if (!online) ...[const SizedBox(height: 8), offlineNotice(context)],
           if (_error != null) ...[
             const SizedBox(height: 8),
@@ -172,11 +222,21 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
           ],
           const SizedBox(height: 20),
           PrimaryPill(
-            label: _busy ? l10n.accountBusy : l10n.accountCreate,
+            label: _busy
+                ? (_loginMode ? 'Logging in…' : l10n.accountBusy)
+                : (_loginMode ? 'Log in' : l10n.accountCreate),
             onPressed: _busy ? null : _submit,
           ),
           const SizedBox(height: 12),
-          if (!_adult)
+          AccentLink(
+            label: _loginMode ? 'Create account instead' : 'Log in instead',
+            onPressed: () => setState(() {
+              _loginMode = !_loginMode;
+              _error = null;
+            }),
+          ),
+          const SizedBox(height: 12),
+          if (!_adult && !_loginMode)
             Text(
               l10n.accountAgeUnder18,
               style: const TextStyle(color: body_muted),
